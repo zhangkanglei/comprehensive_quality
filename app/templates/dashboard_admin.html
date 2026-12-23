@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}工作台{% endblock %}
+{% block crumbs %}<div class="crumbs">{{ period_label }} · {{ semester.name if semester else '未设置学期' }}</div>{% endblock %}
+{% block content %}
+<div class="stat-grid mb-3">
+  <div class="stat">
+    <div class="label">在校学生</div>
+    <div class="value">{{ data.student_count }}<small>人</small></div>
+    <div class="hint">{% if is_grade_admin %}所辖年级范围{% else %}全校在册学生{% endif %}</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16.5 8.4a2.8 2.8 0 0 1 0 5.2"/><path d="M18.4 19c0-2.1-.8-3.6-2.2-4.4"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">本月点评次数</div>
+    <div class="value">{{ data.evaluation_count }}<small>次</small></div>
+    <div class="hint">教师累计记录 {{ data.praise_count + data.improve_count }} 条行为</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H4v11h11l5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">本月小红花</div>
+    <div class="value" style="color:#ef4444">{{ data.flowers }}<small>朵</small></div>
+    <div class="hint">值得表扬行为 {{ data.praise_count }} 条</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4.6"/><path d="M9.4 13.4 8 21l4-2.2L16 21l-1.4-7.6"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">待改进记录</div>
+    <div class="value" style="color:#ea580c">{{ data.improve_count }}<small>条</small></div>
+    <div class="hint">需要持续关注与引导</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v4.8"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></div>
+  </div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card-cq">
+    <div class="card-head"><h3>点评趋势</h3><span class="muted fs-12">{{ period_label }}</span></div>
+    <div class="card-body"><div id="trendChart" class="chart"></div></div>
+  </div>
+  <div class="card-cq">
+    <div class="card-head"><h3>评价维度分布</h3><span class="muted fs-12">按一级指标统计</span></div>
+    <div class="card-body"><div id="l1Chart" class="chart"></div></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card-cq">
+    <div class="card-head"><h3>年级汇总</h3><a class="fs-12" href="/statistics">查看完整统计 →</a></div>
+    <div class="card-body tight">
+      <table class="table table-hover">
+        <thead><tr><th>年级</th><th>学生数</th><th>点评次数</th><th>小红花</th></tr></thead>
+        <tbody>
+        {% for g in grades %}
+          <tr><td>{{ g.name }}</td><td>{{ g.students }}</td><td>{{ g.evaluations }}</td><td class="flower">{{ g.flowers }}</td></tr>
+        {% else %}
+          <tr><td colspan="4"><div class="empty">暂无年级数据</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-cq">
+    <div class="card-head"><h3>教师点评排行</h3><span class="muted fs-12">按点评次数</span></div>
+    <div class="card-body tight">
+      <table class="table table-hover">
+        <thead><tr><th>教师</th><th>点评次数</th><th>小红花</th></tr></thead>
+        <tbody>
+        {% for t in ranking %}
+          <tr><td>{{ t.name }}</td><td>{{ t.count }}</td><td class="flower">{{ t.flowers }}</td></tr>
+        {% else %}
+          <tr><td colspan="3"><div class="empty">本月还没有点评记录</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card-cq mt-3">
+  <div class="card-head"><h3>最新点评</h3><a class="fs-12" href="/records">全部记录 →</a></div>
+  <div class="card-body">
+    <div class="timeline">
+      {% for ev, sname, tname in recent %}
+      <div class="tl-item {{ ev.eval_type }}">
+        <div class="t">{{ ev.evaluated_at|dt }} · {{ tname }} 点评 {{ sname }}{% if ev.flowers %} · <span class="flower">+{{ ev.flowers }} 朵</span>{% endif %}</div>
+        <div class="m">
+          {% if ev.comment %}{{ ev.comment }}{% else %}<span class="muted">（未填写点评内容）</span>{% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty"><span class="big">✎</span>还没有点评记录，去「学生点评」开始第一条记录吧</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var trend = {{ data.trend|tojson }};
+cqChart('trendChart', {
+  grid: { left: 12, right: 18, top: 40, bottom: 8, containLabel: true },
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['点评次数', '小红花'], right: 0, top: 0, itemWidth: 10, itemHeight: 10 },
+  xAxis: { type: 'category', data: trend.map(function(x){return x.label.slice(5)}), axisLine:{lineStyle:{color:'#e6eaf2'}}, axisLabel:{color:'#94a3b8'} },
+  yAxis: [
+    { type: 'value', name: '次数', nameTextStyle:{color:'#94a3b8',fontSize:11}, splitLine:{lineStyle:{color:'#f1f5f9'}}, axisLabel:{color:'#94a3b8'} },
+    { type: 'value', name: '红花', nameTextStyle:{color:'#f87171',fontSize:11}, splitLine:{show:false}, axisLabel:{color:'#fca5a5'} }
+  ],
+  series: [
+    { name:'点评次数', type:'line', smooth:true, symbolSize:6, data: trend.map(function(x){return x.count}), areaStyle:{color:'rgba(37,99,235,.10)'}, lineStyle:{width:2.4} },
+    { name:'小红花', type:'bar', yAxisIndex:1, barWidth:10, itemStyle:{color:'#fca5a5', borderRadius:[4,4,0,0]}, data: trend.map(function(x){return x.flowers}) }
+  ]
+});
+var l1 = {{ data.by_l1|tojson }};
+cqChart('l1Chart', {
+  tooltip: { trigger: 'item' },
+  legend: { orient: 'vertical', right: 0, top: 'middle', itemWidth: 9, itemHeight: 9, textStyle:{fontSize:11} },
+  series: [{
+    type: 'pie', radius: ['48%','72%'], center: ['38%','52%'], avoidLabelOverlap: true,
+    itemStyle: { borderColor:'#fff', borderWidth:2, borderRadius: 4 },
+    label: { show: false }, labelLine:{show:false},
+    data: l1.map(function(x){return {name:x.name, value:x.count}})
+  }]
+});
+</script>
+{% endblock %}

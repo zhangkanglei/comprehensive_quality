@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}班级管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>班级管理</h1>
+    <p class="page-sub">班级是点评与成长档案的基本单位，每个班级可设置一名班主任和多名任课教师。</p>
+  </div>
+  {% if can_manage %}
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#classModal" onclick="fillClass()">+ 新增班级</button>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body pb-0">
+    <form class="filter-bar" method="get" action="/classes">
+      <select class="form-select" name="grade_id" onchange="this.form.submit()">
+        <option value="">全部年级</option>
+        {% for g in grades %}
+        <option value="{{ g.id }}" {% if grade_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+      </select>
+      <span class="text-muted fs-13">共 {{ rows|length }} 个班级</span>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>班级</th><th>年级</th><th>班主任</th><th class="text-center">学生</th>
+            <th class="text-center">任课教师</th><th class="text-center">排序</th><th class="text-end">操作</th></tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><a class="fw-600" href="/classes/{{ r.c.id }}">{{ r.c.name }}</a></td>
+          <td>{{ r.grade_name }}</td>
+          <td>{{ r.head_name or '—' }}</td>
+          <td class="text-center">{{ r.students }}</td>
+          <td class="text-center">{{ r.teachers }}</td>
+          <td class="text-center text-muted">{{ r.c.sort_order }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-light" href="/classes/{{ r.c.id }}">查看</a>
+            {% if can_manage %}
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#classModal"
+              onclick='fillClass({{ r.c.id }}, {{ r.c.grade_id }}, {{ r.c.name|tojson }}, {{ (r.c.head_teacher_id or 0) }}, {{ r.c.sort_order }})'>编辑</button>
+            <form method="post" action="/classes/{{ r.c.id }}/delete" class="d-inline" data-confirm="删除班级「{{ r.c.name }}」？">
+              <button class="btn btn-sm btn-outline-danger">删除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7"><div class="empty">暂无班级数据。</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_manage %}
+<div class="modal fade" id="classModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="classForm" action="/classes/create">
+      <div class="modal-header"><h5 class="modal-title" id="classTitle">新增班级</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label">所属年级 <span class="req">*</span></label>
+            <select class="form-select" name="grade_id" id="cGrade" required>
+              <option value="">请选择</option>
+              {% for g in grades %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+            </select></div>
+          <div class="col-6"><label class="form-label">班级名称 <span class="req">*</span></label>
+            <input class="form-control" name="name" id="cName" required placeholder="如：一班"></div>
+          <div class="col-8"><label class="form-label">班主任</label>
+            <select class="form-select" name="head_teacher_id" id="cHead">
+              <option value="">暂不设置</option>
+              {% for t in teachers %}<option value="{{ t.id }}">{{ t.real_name }}（{{ t.username }}）</option>{% endfor %}
+            </select></div>
+          <div class="col-4"><label class="form-label">排序</label>
+            <input class="form-control" type="number" name="sort_order" id="cSort" value="0"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function fillClass(id, gradeId, name, headId, sort) {
+  const f = document.getElementById('classForm');
+  document.getElementById('classTitle').textContent = id ? '编辑班级' : '新增班级';
+  f.action = id ? `/classes/${id}/edit` : '/classes/create';
+  document.getElementById('cGrade').value = gradeId || '';
+  document.getElementById('cName').value = name || '';
+  document.getElementById('cHead').value = headId || '';
+  document.getElementById('cSort').value = sort || 0;
+}
+</script>
+{% endif %}
+{% endblock %}

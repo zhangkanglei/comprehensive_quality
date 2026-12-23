@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}学生管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>学生管理</h1>
+    <p class="page-sub">共 {{ pager.total }} 名学生{% if keyword %}，关键字「{{ keyword }}」{% endif %}。</p>
+  </div>
+  {% if can_manage %}
+  <div class="d-flex gap-2">
+    <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#importModal">批量导入</button>
+    <a class="btn btn-light" href="/students/export?grade_id={{ grade_id or '' }}&class_id={{ class_id or '' }}">导出 Excel</a>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#studentModal" onclick="fillStudent()">+ 新增学生</button>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body pb-0">
+    <form class="filter-bar" method="get" action="/students">
+      <select class="form-select" name="grade_id" id="filterGrade" onchange="filterClasses('filterGrade','filterClass'); this.form.submit()">
+        <option value="">全部年级</option>
+        {% for g in grades %}<option value="{{ g.id }}" {% if grade_id == g.id %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
+      </select>
+      <select class="form-select" name="class_id" id="filterClass">
+        <option value="">全部班级</option>
+        {% for c in classes %}<option value="{{ c.id }}" data-grade="{{ c.grade_id }}" {% if class_id == c.id %}selected{% endif %}>{{ cmap.get(c.grade_id,'') }} {{ c.name }}</option>{% endfor %}
+      </select>
+      <select class="form-select" name="status">
+        <option value="">全部状态</option>
+        <option value="1" {% if status == 1 %}selected{% endif %}>在读</option>
+        <option value="0" {% if status == 0 %}selected{% endif %}>停用</option>
+      </select>
+      <input class="form-control" name="keyword" value="{{ keyword }}" placeholder="搜索姓名 / 学号">
+      <button class="btn btn-primary">查询</button>
+      <a class="btn btn-light" href="/students">重置</a>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>学生</th><th>学号</th><th>性别</th><th>班级</th><th>入学日期</th><th>状态</th>{% if can_manage %}<th class="text-end">操作</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for s in students %}
+        <tr>
+          <td>
+            <a class="d-flex align-items-center gap-2" href="/students/{{ s.id }}">
+              <span class="avatar xs">{% if s.avatar_path %}<img src="/media/{{ s.avatar_path }}" alt="">{% else %}{{ s.name[0] }}{% endif %}</span>
+              <span class="fw-600">{{ s.name }}</span>
+            </a>
+          </td>
+          <td class="text-muted">{{ s.student_no }}</td>
+          <td>{{ s.gender }}</td>
+          <td>{{ cmap.get(s.grade_id,'') }} {{ cmap.get(s.class_id,'') }}</td>
+          <td class="text-muted">{{ s.enroll_date or '—' }}</td>
+          <td>{% if s.status == 1 %}<span class="badge badge-soft-success">在读</span>{% else %}<span class="badge badge-soft-secondary">停用</span>{% endif %}</td>
+          {% if can_manage %}
+          <td class="text-end">
+            <a class="btn btn-sm btn-light" href="/students/{{ s.id }}">档案</a>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#studentModal"
+              onclick='fillStudent({{ s.id }}, {{ s.student_no|tojson }}, {{ s.name|tojson }}, {{ s.gender|tojson }}, {{ s.class_id }}, {{ (s.enroll_date.isoformat() if s.enroll_date else "")|tojson }}, {{ (s.remark or "")|tojson }})'>编辑</button>
+            <form method="post" action="/students/{{ s.id }}/toggle" class="d-inline" data-confirm="切换该学生状态？">
+              <button class="btn btn-sm btn-outline-secondary">{{ '停用' if s.status == 1 else '启用' }}</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="7"><div class="empty">没有符合条件的学生。</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pager.pages > 1 %}
+  <div class="card-body d-flex justify-content-between align-items-center">
+    <span class="text-muted fs-13">第 {{ pager.page }} / {{ pager.pages }} 页</span>
+    <div class="d-flex gap-2">
+      {% if pager.has_prev %}<a class="btn btn-sm btn-light" href="{{ pager.prev_url }}">上一页</a>{% endif %}
+      {% if pager.has_next %}<a class="btn btn-sm btn-light" href="{{ pager.next_url }}">下一页</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if can_manage %}
+<div class="modal fade" id="studentModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <form class="modal-content" method="post" id="studentForm" action="/students/create">
+      <div class="modal-header"><h5 class="modal-title" id="studentTitle">新增学生</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">学号 <span class="req">*</span></label>
+            <input class="form-control" name="student_no" id="sNo" required></div>
+          <div class="col-md-4"><label class="form-label">姓名 <span class="req">*</span></label>
+            <input class="form-control" name="name" id="sName" required></div>
+          <div class="col-md-4"><label class="form-label">性别</label>
+            <select class="form-select" name="gender" id="sGender"><option>男</option><option>女</option></select></div>
+          <div class="col-md-6"><label class="form-label">班级 <span class="req">*</span></label>
+            <select class="form-select" name="class_id" id="sClass" required>
+              <option value="">请选择</option>
+              {% for c in classes %}<option value="{{ c.id }}" data-grade="{{ c.grade_id }}">{{ cmap.get(c.grade_id,'') }} {{ c.name }}</option>{% endfor %}
+            </select></div>
+          <div class="col-md-6"><label class="form-label">入学日期</label>
+            <input class="form-control" type="date" name="enroll_date" id="sEnroll"></div>
+          <div class="col-12"><label class="form-label">备注</label>
+            <textarea class="form-control" name="remark" id="sRemark" rows="2"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="/students/import" enctype="multipart/form-data">
+      <div class="modal-header"><h5 class="modal-title">批量导入学生</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <p class="text-muted fs-13">请先下载模板，按列填写：学号、姓名、性别、年级、班级、入学日期、备注。年级与班级名称需与系统中一致。</p>
+        <a class="btn btn-sm btn-light mb-3" href="/students/import/template">下载导入模板</a>
+        <input class="form-control" type="file" name="file" accept=".xlsx" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">开始导入</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function fillStudent(id, no, name, gender, classId, enroll, remark) {
+  const f = document.getElementById('studentForm');
+  document.getElementById('studentTitle').textContent = id ? '编辑学生' : '新增学生';
+  f.action = id ? `/students/${id}/edit` : '/students/create';
+  document.getElementById('sNo').value = no || '';
+  document.getElementById('sName').value = name || '';
+  document.getElementById('sGender').value = gender || '男';
+  document.getElementById('sClass').value = classId || '';
+  document.getElementById('sEnroll').value = enroll || '';
+  document.getElementById('sRemark').value = remark || '';
+}
+</script>
+{% endif %}
+{% endblock %}

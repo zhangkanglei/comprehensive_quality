@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}工作台{% endblock %}
+{% block crumbs %}<div class="crumbs">{{ period_label }}</div>{% endblock %}
+{% block content %}
+<div class="stat-grid mb-3">
+  <div class="stat">
+    <div class="label">我的班级</div>
+    <div class="value">{{ classes|length }}<small>个</small></div>
+    <div class="hint">任课与班主任班级</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16.5 8.4a2.8 2.8 0 0 1 0 5.2"/><path d="M18.4 19c0-2.1-.8-3.6-2.2-4.4"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">我本月点评</div>
+    <div class="value">{{ month_evaluations }}<small>次</small></div>
+    <div class="hint">持续记录，成长可见</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H4v11h11l5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">班级本月小红花</div>
+    <div class="value" style="color:#ef4444">{{ class_flowers }}<small>朵</small></div>
+    <div class="hint">所有任课教师累计</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4.6"/><path d="M9.4 13.4 8 21l4-2.2L16 21l-1.4-7.6"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">我的学生</div>
+    <div class="value">{{ students|length }}<small>人</small></div>
+    <div class="hint">可点评的学生总数</div>
+    <div class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v4.8"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></div>
+  </div>
+</div>
+
+<div class="card-cq mb-3">
+  <div class="card-head">
+    <h3>我的班级</h3>
+    <a class="btn btn-primary btn-sm" href="/evaluate">开始点评</a>
+  </div>
+  <div class="card-body">
+    {% if classes %}
+    <div class="row g-3">
+      {% for cls, gname, is_head, stu_count in classes %}
+      <div class="col-md-6 col-xl-4">
+        <a class="d-block p-3" href="/evaluate?class_id={{ cls.id }}"
+           style="border:1px solid var(--cq-line);border-radius:12px;color:inherit">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-weight:650">{{ gname }} {{ cls.name }}</div>
+              <div class="muted fs-12 mt-1">{{ stu_count }} 名学生{% if is_head %} · 班主任{% endif %}</div>
+            </div>
+            <span class="badge-soft">点评 →</span>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty"><span class="big">▦</span>暂未分配班级，请联系管理员配置任课关系</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card-cq">
+  <div class="card-head"><h3>我最近的点评</h3><a class="fs-12" href="/records">全部记录 →</a></div>
+  <div class="card-body">
+    <div class="timeline">
+      {% for ev, sname, avatar in recent %}
+      <div class="tl-item {{ ev.eval_type }}">
+        <div class="t">{{ ev.evaluated_at|dt }} · {{ sname }}{% if ev.flowers %} · <span class="flower">+{{ ev.flowers }} 朵</span>{% endif %}</div>
+        <div class="m">{% if ev.comment %}{{ ev.comment }}{% else %}<span class="muted">（未填写点评内容）</span>{% endif %}</div>
+      </div>
+      {% else %}
+      <div class="empty"><span class="big">✎</span>还没有点评记录，去给学生记录第一条成长吧</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="card-cq" style="max-width:560px;margin:60px auto;text-align:center">
+  <div class="card-body py-5">
+    <div style="font-size:52px;font-weight:800;color:#dbe4f5;letter-spacing:-.04em">{{ code }}</div>
+    <h3 class="mt-2" style="font-size:17px">{{ page_title }}</h3>
+    <p class="muted mt-2 mb-4">{{ message }}</p>
+    <a class="btn btn-primary" href="/">返回工作台</a>
+    <a class="btn btn-light" href="javascript:history.back()">返回上一页</a>
+  </div>
+</div>
+{% endblock %}
+{% block guest %}
+<div class="login-wrap">
+  <div class="login-form" style="grid-column:1/-1">
+    <div class="login-box text-center">
+      <div style="font-size:52px;font-weight:800;color:#dbe4f5">{{ code }}</div>
+      <h3 class="mt-2" style="font-size:17px">{{ page_title }}</h3>
+      <p class="muted mt-2 mb-4">{{ message }}</p>
+      <a class="btn btn-primary" href="/login">去登录</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

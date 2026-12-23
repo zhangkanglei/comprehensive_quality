@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}系统设置{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>系统设置</h1>
+    <p class="page-sub">学校信息会出现在成长档案封面与寄语页，建议先完善再生成档案。</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><span class="card-title">学校信息</span></div>
+      <div class="card-body">
+        <form method="post" action="/settings/school">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">学校名称 <span class="req">*</span></label>
+              <input class="form-control" name="name" value="{{ school.name }}" required></div>
+            <div class="col-md-6"><label class="form-label">校训</label>
+              <input class="form-control" name="motto" value="{{ school.motto or '' }}" placeholder="如：走自然生长教育之路"></div>
+            <div class="col-12"><label class="form-label">校长寄语</label>
+              <textarea class="form-control" name="message" rows="4">{{ school.message or '' }}</textarea></div>
+            <div class="col-md-6"><label class="form-label">寄语署名</label>
+              <input class="form-control" name="message_sign" value="{{ school.message_sign or '' }}" placeholder="如：校长 XXX"></div>
+            <div class="col-md-6"><label class="form-label">主题色</label>
+              <input class="form-control form-control-color" type="color" name="primary_color" value="{{ school.primary_color or '#1f6feb' }}"></div>
+            <div class="col-12"><label class="form-label">封底文字</label>
+              <textarea class="form-control" name="closing_text" rows="2">{{ school.closing_text or '' }}</textarea></div>
+          </div>
+          <button class="btn btn-primary mt-4">保存学校信息</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-header"><span class="card-title">学期管理</span></div>
+      <div class="card-body">
+        <table class="table align-middle">
+          <thead><tr><th>学期</th><th>起止日期</th><th>状态</th><th class="text-end">操作</th></tr></thead>
+          <tbody>
+          {% for s in semesters %}
+            <tr>
+              <td class="fw-600">{{ s.name }}</td>
+              <td class="text-muted">{{ s.start_date }} ~ {{ s.end_date }}</td>
+              <td>{% if s.is_current %}<span class="badge badge-soft-success">当前学期</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+              <td class="text-end">
+                {% if not s.is_current %}
+                <form method="post" action="/settings/semester/{{ s.id }}/current" class="d-inline">
+                  <button class="btn btn-sm btn-light">设为当前</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4"><div class="empty">还没有学期，请先新增。</div></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <form class="row g-2 align-items-end mt-2" method="post" action="/settings/semester/create">
+          <div class="col-md-4"><label class="form-label">学期名称</label>
+            <input class="form-control" name="name" placeholder="如：2026-2027学年第一学期" required></div>
+          <div class="col-md-3"><label class="form-label">开始</label>
+            <input class="form-control" type="date" name="start_date" required></div>
+          <div class="col-md-3"><label class="form-label">结束</label>
+            <input class="form-control" type="date" name="end_date" required></div>
+          <div class="col-md-2"><button class="btn btn-primary w-100">新增</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><span class="card-title">档案视觉素材</span></div>
+      <div class="card-body">
+        {% for kind, label, path, hint in [
+            ('logo', '学校 Logo', school.logo_path, '建议 512×512 PNG，透明底'),
+            ('cover_bg', '封面背景', school.cover_bg, '建议 2480×3508，A4 竖版'),
+            ('message_bg', '寄语页背景', school.message_bg, '建议 2480×3508'),
+            ('back_cover_bg', '封底背景', school.back_cover_bg, '建议 2480×3508')] %}
+        <div class="brand-item">
+          <div class="brand-preview">
+            {% if path %}<img src="/media/{{ path }}" alt="">{% else %}<span class="text-muted fs-12">未上传</span>{% endif %}
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-600 fs-13">{{ label }}</div>
+            <div class="text-muted fs-12 mb-2">{{ hint }}</div>
+            <form method="post" action="/settings/brand" enctype="multipart/form-data" class="d-flex gap-2">
+              <input type="hidden" name="kind" value="{{ kind }}">
+              <input class="form-control form-control-sm" type="file" name="file" accept="image/*" required>
+              <button class="btn btn-sm btn-light text-nowrap">上传</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-header"><span class="card-title">运行信息</span></div>
+      <div class="card-body fs-13">
+        <div class="d-flex justify-content-between py-1"><span class="text-muted">数据库</span><span>MySQL 8 / comprehensive_quality</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted">PDF 引擎</span><span>Chromium（Playwright）</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted">操作日志</span><a href="/logs">查看</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}成长档案{% endblock %}
+{% block content %}
+<div class="card-cq mb-3">
+  <div class="card-body">
+    <form class="filters" method="get" action="/archives">
+      <div class="f">
+        <label class="form-label">班级</label>
+        <select class="form-select" name="class_id" onchange="this.form.submit()">
+          {% for c, gname in classes %}
+          <option value="{{ c.id }}" {{ 'selected' if class_id == c.id }}>{{ gname }} {{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="f">
+        <label class="form-label">学期</label>
+        <select class="form-select" name="semester_id" onchange="this.form.submit()">
+          {% for sem in semesters %}
+          <option value="{{ sem.id }}" {{ 'selected' if semester and semester.id == sem.id }}>{{ sem.name }}{% if sem.is_current %}（当前）{% endif %}</option>
+          {% else %}<option value="">未设置</option>{% endfor %}
+        </select>
+      </div>
+      <div class="f"><label class="form-label">开始日期</label><input type="date" class="form-control" name="start" value="{{ start }}"></div>
+      <div class="f"><label class="form-label">结束日期</label><input type="date" class="form-control" name="end" value="{{ end }}"></div>
+      <button class="btn btn-primary" type="submit">应用</button>
+      <span class="muted fs-12 pb-2">{{ period }}</span>
+    </form>
+  </div>
+</div>
+
+<div class="card-cq">
+  <div class="card-head">
+    <h3>{{ grade.name if grade }}{{ cls.name if cls }} · 学生档案 <span class="muted fs-12">{{ students|length }} 人</span></h3>
+    {% if students %}
+    <form method="post" action="/archives/batch" class="d-flex gap-2" data-once>
+      <input type="hidden" name="class_id" value="{{ class_id }}">
+      <input type="hidden" name="semester_id" value="{{ semester.id if semester else '' }}">
+      <input type="hidden" name="start" value="{{ start }}">
+      <input type="hidden" name="end" value="{{ end }}">
+      <button class="btn btn-light btn-sm" name="mode" value="zip" type="submit">批量导出 ZIP</button>
+      <button class="btn btn-primary btn-sm" name="mode" value="merge" type="submit">合并为一份 PDF</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card-body tight">
+    <table class="table table-hover">
+      <thead><tr><th>学生</th><th>学号</th><th>小红花</th><th>评语</th><th style="width:250px">操作</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+      {% set c = comments.get(s.id) %}
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <span class="avatar" style="width:30px;height:30px;font-size:12px">
+              {% if s.avatar_path %}<img src="/media/{{ s.avatar_path }}" alt="">{% else %}{{ s.name[0] }}{% endif %}
+            </span>
+            <b>{{ s.name }}</b>
+          </div>
+        </td>
+        <td class="muted fs-12">{{ s.student_no }}</td>
+        <td class="flower">{{ flowers.get(s.id, 0) }}</td>
+        <td class="fs-12">
+          {% if c and c.teacher_comment %}<span class="badge-soft badge-praise">已填写</span>
+          {% else %}<span class="badge-soft badge-off">待填写</span>{% endif %}
+        </td>
+        <td>
+          <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#cm{{ s.id }}">编辑评语</button>
+          <a class="btn btn-light btn-sm" href="/archives/preview/{{ s.id }}?semester_id={{ semester.id if semester else '' }}&start={{ start }}&end={{ end }}" target="_blank">预览</a>
+          <a class="btn btn-light btn-sm" href="/archives/pdf/{{ s.id }}?semester_id={{ semester.id if semester else '' }}&start={{ start }}&end={{ end }}">下载 PDF</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5"><div class="empty"><span class="big">▣</span>该班级暂无学生</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% for s in students %}
+{% set c = comments.get(s.id) %}
+<div class="modal fade" id="cm{{ s.id }}" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="/archives/comment">
+        <div class="modal-header"><h5 class="modal-title">{{ s.name }} · 档案评语</h5>
+          <button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+        <div class="modal-body">
+          <input type="hidden" name="student_id" value="{{ s.id }}">
+          <input type="hidden" name="semester_id" value="{{ semester.id if semester else '' }}">
+          <div class="mb-3">
+            <label class="form-label">老师对我说</label>
+            <textarea class="form-control" name="teacher_comment" rows="4" maxlength="600"
+                      placeholder="写给{{ s.name }}同学的学期寄语">{{ c.teacher_comment if c else '' }}</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">我对自己说</label>
+            <textarea class="form-control" name="self_comment" rows="2" maxlength="400">{{ c.self_comment if c else '' }}</textarea>
+          </div>
+          <div>
+            <label class="form-label">爸爸妈妈对我说</label>
+            <textarea class="form-control" name="parent_comment" rows="2" maxlength="400">{{ c.parent_comment if c else '' }}</textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" data-bs-dismiss="modal" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">保存评语</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

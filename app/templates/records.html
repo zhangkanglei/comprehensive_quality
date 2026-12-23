@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}点评记录{% endblock %}
+{% block content %}
+<div class="card-cq mb-3">
+  <div class="card-body">
+    <form class="filters" method="get" action="/records">
+      <div class="f">
+        <label class="form-label">班级</label>
+        <select class="form-select" name="class_id">
+          <option value="">全部班级</option>
+          {% for c, gname in classes %}
+          <option value="{{ c.id }}" {{ 'selected' if class_id == c.id|string }}>{{ gname }} {{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="f">
+        <label class="form-label">行为关键词</label>
+        <input class="form-control" name="indicator" value="{{ indicator }}" placeholder="如：主动帮助">
+      </div>
+      <div class="f">
+        <label class="form-label">开始日期</label>
+        <input type="date" class="form-control" name="start" value="{{ start }}">
+      </div>
+      <div class="f">
+        <label class="form-label">结束日期</label>
+        <input type="date" class="form-control" name="end" value="{{ end }}">
+      </div>
+      <div class="f">
+        <label class="form-label">状态</label>
+        <select class="form-select" name="status">
+          <option value="1" {{ 'selected' if status == '1' }}>有效记录</option>
+          <option value="2" {{ 'selected' if status == '2' }}>已撤销</option>
+          <option value="" {{ 'selected' if status == '' }}>全部</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">筛选</button>
+      <a class="btn btn-light" href="/records">重置</a>
+    </form>
+  </div>
+</div>
+
+<div class="card-cq">
+  <div class="card-head">
+    <h3>点评记录 <span class="muted fs-12">共 {{ pager.total }} 条</span></h3>
+    {% if can_manage %}<a class="fs-12" href="/logs?action=evaluation">查看操作日志 →</a>{% endif %}
+  </div>
+  <div class="card-body tight">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+        <tr><th style="width:132px">时间</th><th>学生</th><th>评价行为</th><th style="width:66px">红花</th>
+          <th>点评内容</th><th style="width:80px">教师</th><th style="width:78px">照片</th><th style="width:76px">操作</th></tr>
+        </thead>
+        <tbody>
+        {% for ev, sname, sno, tname, cname, gname in rows %}
+        <tr>
+          <td class="nowrap fs-12 muted">{{ ev.evaluated_at|dt }}</td>
+          <td class="nowrap"><b>{{ sname }}</b><div class="muted fs-12">{{ gname }}{{ cname }} · {{ sno }}</div></td>
+          <td>
+            {% for it in items_map.get(ev.id, []) %}
+            <span class="badge-soft {{ 'badge-improve' if it.eval_type == 'improve' else 'badge-praise' }}">{{ it.l3_name }}</span>
+            {% endfor %}
+          </td>
+          <td>{% if ev.flowers %}<span class="flower">+{{ ev.flowers }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+          <td class="fs-13">{{ ev.comment or '' }}</td>
+          <td class="fs-12">{{ tname }}</td>
+          <td>
+            {% set ph = photos_map.get(ev.id, []) %}
+            {% if ph %}
+            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#photoModal{{ ev.id }}">✿ {{ ph|length }}</button>
+            {% else %}<span class="muted fs-12">—</span>{% endif %}
+          </td>
+          <td>
+            {% if ev.status == 1 %}
+              {% if can_manage or ev.teacher_id == current_user.id %}
+              <form method="post" action="/records/{{ ev.id }}/revoke" class="d-inline">
+                <input type="hidden" name="reason" value="">
+                <button class="btn btn-light btn-sm text-danger" data-confirm="确认撤销这条点评？统计与档案将同步更新。">撤销</button>
+              </form>
+              {% else %}<span class="muted fs-12">—</span>{% endif %}
+            {% else %}
+              <span class="badge-soft badge-off">已撤销</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8"><div class="empty"><span class="big">≡</span>没有符合条件的点评记录</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pager">
+    <span>第 {{ pager.page }} / {{ pager.pages }} 页</span>
+    {% set base = '/records?class_id=' ~ class_id ~ '&student_id=' ~ student_id ~ '&indicator=' ~ (indicator|urlencode) ~ '&start=' ~ start ~ '&end=' ~ end ~ '&status=' ~ status %}
+    {% if pager.page > 1 %}<a href="{{ base }}&page={{ pager.page - 1 }}">上一页</a>{% endif %}
+    {% if pager.page < pager.pages %}<a href="{{ base }}&page={{ pager.page + 1 }}">下一页</a>{% endif %}
+  </div>
+</div>
+
+{% for ev, sname, sno, tname, cname, gname in rows %}
+  {% set ph = photos_map.get(ev.id, []) %}
+  {% if ph %}
+  <div class="modal fade" id="photoModal{{ ev.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">{{ sname }} · {{ ev.evaluated_at|dt }}</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="photo-wall">
+            {% for p in ph %}
+            <figure><img src="/media/{{ p.file_path }}" alt=""><figcaption>{{ ev.comment or '点评照片' }}</figcaption></figure>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+{% endfor %}
+{% endblock %}

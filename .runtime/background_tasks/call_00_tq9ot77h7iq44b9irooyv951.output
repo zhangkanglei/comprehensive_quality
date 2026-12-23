@@ -1,0 +1,63 @@
+INFO:     127.0.0.1:43994 - "POST /login HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:43999 - "GET /archives/pdf/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /static/vendor/bootstrap.min.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58750 - "GET /static/css/app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58751 - "GET /static/vendor/bootstrap.bundle.min.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58752 - "GET /static/js/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "POST /login HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:58749 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /static/vendor/echarts.min.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /evaluate?class_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /media/avatars/s1.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34250 - "GET /media/avatars/s2.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34251 - "GET /media/avatars/s3.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34252 - "GET /media/avatars/s4.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34254 - "GET /media/avatars/s6.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34253 - "GET /media/avatars/s5.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34251 - "GET /media/avatars/s7.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34250 - "GET /media/avatars/s10.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /media/avatars/s9.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34252 - "GET /media/avatars/s8.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34252 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34252 - "GET /records HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34253 - "GET /media/evaluation/scene_1_1.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34250 - "GET /media/evaluation/scene_0_1.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34251 - "GET /media/evaluation/scene_4_3.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34252 - "GET /media/evaluation/scene_2_1.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /media/evaluation/scene_3_3.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /analysis?class_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /analysis/student/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /statistics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /archives?class_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /indicators?template_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /students HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58749 - "GET /media/avatars/s11.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19729 - "GET /media/avatars/s12.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19730 - "GET /media/avatars/s13.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19732 - "GET /media/avatars/s15.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /media/avatars/s14.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /teachers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /settings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /archives/preview/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:19731 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     Started server process [18096]
+INFO:     Waiting for application startup.
+2026-12-18 10:43:58,760 INFO cq ���� ������ѧУ�ۺ���������ϵͳ�����ݿ� 8.130.162.244:3306/comprehensive_quality
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+[Command failed with exit code 1]

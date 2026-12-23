@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="crumb"><a href="/students">学生管理</a> / {{ s.name }}</div>
+    <h1>{{ s.name }}</h1>
+    <p class="page-sub">{{ grade.name if grade else '' }} {{ cls.name if cls else '' }} · 学号 {{ s.student_no }} · {{ s.gender }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-light" href="/analysis/student/{{ s.id }}">成长分析</a>
+    <a class="btn btn-primary" href="/archives?class_id={{ s.class_id }}">成长档案</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <div class="avatar xl mx-auto mb-3">{% if s.avatar_path %}<img src="/media/{{ s.avatar_path }}" alt="">{% else %}{{ s.name[0] }}{% endif %}</div>
+        <div class="fw-600 fs-16">{{ s.name }}</div>
+        <div class="text-muted fs-13 mb-3">{{ s.student_no }}</div>
+        <div class="stat-row">
+          <div><div class="stat-num">{{ stats.total_flowers }}</div><div class="stat-label">红花</div></div>
+          <div><div class="stat-num">{{ stats.total_evaluations }}</div><div class="stat-label">点评次数</div></div>
+          <div><div class="stat-num">{{ stats.photo_count }}</div><div class="stat-label">照片</div></div>
+        </div>
+      </div>
+      <div class="card-body border-top">
+        <div class="d-flex justify-content-between mb-2"><span class="text-muted fs-13">表扬占比</span><span class="fw-600">{{ stats.praise_ratio }}%</span></div>
+        <div class="progress-thin mb-3"><span style="width: {{ stats.praise_ratio }}%"></span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-muted fs-13">待改进占比</span><span class="fw-600">{{ stats.improve_ratio }}%</span></div>
+        <div class="progress-thin"><span class="warn" style="width: {{ stats.improve_ratio }}%"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><span class="card-title">综合素质维度</span><span class="text-muted fs-13">{{ period_label }}</span></div>
+      <div class="card-body"><div id="dimChart" style="height:260px"></div></div>
+    </div>
+    <div class="card mt-4">
+      <div class="card-header"><span class="card-title">最近点评</span></div>
+      <div class="card-body">
+        {% for r in records %}
+        <div class="timeline-item">
+          <div class="timeline-dot {{ 'warn' if r.eval_type == 'improve' else '' }}"></div>
+          <div class="timeline-body">
+            <div class="d-flex justify-content-between">
+              <span class="fw-600">{{ r['items']|map(attribute='l3_name')|join('、') if r['items'] else '综合点评' }}</span>
+              <span class="text-muted fs-12">{{ r.evaluated_at.strftime('%m-%d %H:%M') }}</span>
+            </div>
+            <div class="fs-13 text-muted">{{ r.comment or '—' }}</div>
+            <div class="fs-12 text-muted">{{ r.teacher_name }} · {% if r.flowers %}<span class="text-danger">+{{ r.flowers }} 红花</span>{% endif %}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="empty">暂无点评记录</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const chart = echarts.init(document.getElementById('dimChart'));
+  const data = {{ stats.by_l1|tojson }};
+  chart.setOption({
+    grid: {left: 10, right: 20, top: 20, bottom: 10, containLabel: true},
+    tooltip: {trigger: 'axis'},
+    xAxis: {type: 'value', splitLine: {lineStyle: {color: '#eef2f7'}}},
+    yAxis: {type: 'category', data: data.map(d => d.name), axisLine: {show: false}, axisTick: {show: false}},
+    series: [{type: 'bar', data: data.map(d => d.count), barWidth: 14,
+      itemStyle: {borderRadius: [0, 7, 7, 0], color: '#2563eb'}}]
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工作台 · 艾瑞德学校综合素质评价系统</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="dot">艾</div>
+      <div>艾瑞德学校综合素质评价系统<small>综合素质评价系统</small></div>
+    </div>
+    <nav class="nav-group">
+      <div class="nav-title">教学评价</div>
+      <a class="nav-item active" href="/"><span class="ico">◈</span>工作台</a>
+      <a class="nav-item " href="/evaluate"><span class="ico">✎</span>学生点评</a>
+      <a class="nav-item " href="/records"><span class="ico">≡</span>点评记录</a>
+      <a class="nav-item " href="/analysis"><span class="ico">◔</span>成长分析</a>
+
+      <div class="nav-title">数据档案</div>
+      <a class="nav-item " href="/statistics"><span class="ico">▤</span>数据统计</a>
+      <a class="nav-item " href="/archives"><span class="ico">▣</span>成长档案</a>
+
+      
+
+      
+    </nav>
+    <div class="sidebar-footer">艾瑞德学校 · v1.0</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">工作台</h1>
+        <div class="crumbs">本月（2026-12-01 ~ 2026-12-31）</div>
+      </div>
+      <div class="user-chip">
+        <div class="avatar">
+          王
+        </div>
+        <div class="user-meta">
+          <strong>王雅静</strong>
+          <span>普通教师 · 语文</span>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">账号</button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/change-password">修改密码</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="/logout">退出登录</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      
+      <div class="alert alert-success" data-auto>欢迎回来，王雅静老师</div>
+      
+      
+<div class="stat-grid mb-3">
+  <div class="stat">
+    <div class="label">我的班级</div>
+    <div class="value">1<small>个</small></div>
+    <div class="hint">任课与班主任班级</div>
+    <div class="spark">▦</div>
+  </div>
+  <div class="stat">
+    <div class="label">我本月点评</div>
+    <div class="value">24<small>次</small></div>
+    <div class="hint">持续记录，成长可见</div>
+    <div class="spark">✎</div>
+  </div>
+  <div class="stat">
+    <div class="label">班级本月小红花</div>
+    <div class="value" style="color:#ef4444">65<small>朵</small></div>
+    <div class="hint">所有任课教师累计</div>
+    <div class="spark">✿</div>
+  </div>
+  <div class="stat">
+    <div class="label">我的学生</div>
+    <div class="value">10<small>人</small></div>
+    <div class="hint">可点评的学生总数</div>
+    <div class="spark">☺</div>
+  </div>
+</div>
+
+<div class="card-cq mb-3">
+  <div class="card-head">
+    <h3>我的班级</h3>
+    <a class="btn btn-primary btn-sm" href="/evaluate">开始点评</a>
+  </div>
+  <div class="card-body">
+    
+    <div class="row g-3">
+      
+      <div class="col-md-6 col-xl-4">
+        <a class="d-block p-3" href="/evaluate?class_id=1"
+           style="border:1px solid var(--cq-line);border-radius:12px;color:inherit">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-weight:650">一年级 一班</div>
+              <div class="muted fs-12 mt-1">10 名学生 · 班主任</div>
+            </div>
+            <span class="badge-soft">点评 →</span>
+          </div>
+        </a>
+      </div>
+      
+    </div>
+    
+  </div>
+</div>
+
+<div class="card-cq">
+  <div class="card-head"><h3>我最近的点评</h3><a class="fs-12" href="/records">全部记录 →</a></div>
+  <div class="card-body">
+    <div class="timeline">
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-18 08:08 · 罗子墨 · <span class="flower">+4 朵</span></div>
+        <div class="m">今天的表现很棒，继续保持这份认真和热情。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-16 14:48 · 马诗涵 · <span class="flower">+5 朵</span></div>
+        <div class="m">课堂上专注投入，能主动帮助同伴，是老师的小帮手。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-16 11:18 · 罗诗涵 · <span class="flower">+4 朵</span></div>
+        <div class="m">运动会上坚持跑完全程，这份毅力让老师很感动。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-15 14:28 · 高天佑 · <span class="flower">+4 朵</span></div>
+        <div class="m">在小组合作中愿意倾听，也能清楚表达自己的想法。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-15 13:45 · 罗子墨 · <span class="flower">+4 朵</span></div>
+        <div class="m">运动会上坚持跑完全程，这份毅力让老师很感动。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-15 12:11 · 刘明轩 · <span class="flower">+1 朵</span></div>
+        <div class="m">今天的表现很棒，继续保持这份认真和热情。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-15 10:36 · 吴书瑶 · <span class="flower">+5 朵</span></div>
+        <div class="m">主动整理教室图书角，做事有条理，值得表扬。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-14 12:10 · 罗诗涵 · <span class="flower">+1 朵</span></div>
+        <div class="m">在小组合作中愿意倾听，也能清楚表达自己的想法。</div>
+      </div>
+      
+      <div class="tl-item improve">
+        <div class="t">2026-12-14 11:04 · 马诗涵</div>
+        <div class="m">课间追逐打闹容易受伤，请在走廊轻声慢行。</div>
+      </div>
+      
+      <div class="tl-item praise">
+        <div class="t">2026-12-11 13:54 · 罗子墨 · <span class="flower">+2 朵</span></div>
+        <div class="m">在小组合作中愿意倾听，也能清楚表达自己的想法。</div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+    </div>
+  </main>
+</div>
+
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,571 @@
+
+Path                                                                          LineNumber Line                          
+----                                                                          ---------- ----                          
+E:\PycharmProjects\comprehensive_quality\app\core\permissions.py                      88     """ֻ���ν̸ðࣨ������Ա 
+                                                                                         �����Ե�����"""                
+E:\PycharmProjects\comprehensive_quality\app\core\permissions.py                     117         raise PermissionError_
+                                                                                         ("��Ȩ�����ð༶ѧ��")        
+E:\PycharmProjects\comprehensive_quality\app\models\__init__.py                      201     """һ�ε������ɰ��������� 
+                                                                                         Ϊָ�ꡢ����ѧ������һ������""" 
+E:\PycharmProjects\comprehensive_quality\app\models\__init__.py                      204         Index("ix_eval_student
+                                                                                         _time", "student_id", "evaluat
+                                                                                         ed_at"),                      
+E:\PycharmProjects\comprehensive_quality\app\models\__init__.py                      205         Index("ix_eval_class_t
+                                                                                         ime", "class_id", "evaluated_a
+                                                                                         t"),                          
+E:\PycharmProjects\comprehensive_quality\app\models\__init__.py                      217     evaluated_at: Mapped[datet
+                                                                                         ime] = mapped_column(DateTime,
+                                                                                          nullable=False, default=datet
+                                                                                         ime.now)                      
+E:\PycharmProjects\comprehensive_quality\app\models\__init__.py                      231     """������ϸ������ָ������ 
+                                                                                         ���գ�ָ����������/ͣ�ò�Ӱ�� 
+                                                                                         ��ʷ��¼��"""                  
+E:\PycharmProjects\comprehensive_quality\app\routers\dashboard.py                     50             .order_by(Evaluati
+                                                                                         on.evaluated_at.desc()).limit(
+                                                                                         8)                            
+E:\PycharmProjects\comprehensive_quality\app\routers\dashboard.py                     80             Evaluation.evaluat
+                                                                                         ed_at >= start, Evaluation.eva
+                                                                                         luated_at <= end)) or 0       
+E:\PycharmProjects\comprehensive_quality\app\routers\dashboard.py                     84             Evaluation.evaluat
+                                                                                         ed_at >= start, Evaluation.eva
+                                                                                         luated_at <= end)) or 0       
+E:\PycharmProjects\comprehensive_quality\app\routers\dashboard.py                     89         .order_by(Evaluation.e
+                                                                                         valuated_at.desc()).limit(10) 
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                     2 """��ʦ��������/������������ָ 
+                                                                                         �ꡢ��Ƭ�ϴ���������¼�볷����"""
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                    57         return render(request,
+                                                                                          "evaluate.html", page_title="
+                                                                                         ѧ������", classes=[],        
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                    61         raise PermissionError_
+                                                                                         ("�����Ǹð��ον�ʦ���޷�����
+                                                                                         ")                            
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                    79         .order_by(Evaluation.e
+                                                                                         valuated_at.desc()).limit(10) 
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                    81     return render(request, "ev
+                                                                                         aluate.html", page_title="ѧ��
+                                                                                         ����", classes=classes,       
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   120     evaluated_at: str = Form("
+                                                                                         "),                           
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   126         raise PermissionError_
+                                                                                         ("�����Ǹð��ον�ʦ���޷�����
+                                                                                         ")                            
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   155     if evaluated_at:          
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   157             when = datetime.fr
+                                                                                         omisoformat(evaluated_at)     
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   184                         commen
+                                                                                         t=comment.strip() or None, eva
+                                                                                         luated_at=when)               
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   204         f"���� {created} ��ѧ 
+                                                                                         ������Ϊ��{'��'.join(i.name for
+                                                                                          i in inds)}����Ƭ {len(saved)
+                                                                                         } ��")                        
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   207     flash(request, f"��Ϊ {cre
+                                                                                         ated} ��ѧ����¼������{names}"
+                                                                                         , "success")                  
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   225             .order_by(Evaluati
+                                                                                         on.evaluated_at.desc()))      
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   239             conds.append(Evalu
+                                                                                         ation.evaluated_at >= datetime
+                                                                                         .fromisoformat(start + " 00:00
+                                                                                         :00"))                        
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   244             conds.append(Evalu
+                                                                                         ation.evaluated_at <= datetime
+                                                                                         .fromisoformat(end + " 23:59:5
+                                                                                         9"))                          
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   272     return render(request, "re
+                                                                                         cords.html", page_title="���� 
+                                                                                         ��¼", rows=rows, classes=clas
+                                                                                         ses,                          
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   286         flash(request, "������
+                                                                                         ¼������", "danger")          
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   292         raise PermissionError_
+                                                                                         ("ֻ�ܳ������˴����ĵ�����¼")
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   299         f"����������ԭ�컨 {ev
+                                                                                         .flowers}��ԭ����{reason or ' 
+                                                                                         δ��д'}")                    
+E:\PycharmProjects\comprehensive_quality\app\routers\evaluation.py                   301     flash(request, "�����ѳ���
+                                                                                         ��ͳ�ƽ�ͬ������", "success") 
+E:\PycharmProjects\comprehensive_quality\app\routers\indicators.py                   274     flash(request, "ָ���Ѹ���
+                                                                                         ����ʷ������¼����Ӱ�죩", "su
+                                                                                         ccess")                       
+E:\PycharmProjects\comprehensive_quality\app\routers\indicators.py                   310     flash(request, "ָ����ɾ��
+                                                                                         ����ʷ������¼�Ա���ָ�����ƿ�
+                                                                                         �գ�", "success")             
+E:\PycharmProjects\comprehensive_quality\app\routers\indicators.py                   322         raise PermissionError_
+                                                                                         ("��Ȩ�����ð༶")            
+E:\PycharmProjects\comprehensive_quality\app\routers\indicators.py                   360         ["һ��ָ��", "����ָ��
+                                                                                         ", "����ָ��", "��������", "Ĭ
+                                                                                         �Ϻ컨��", "��Ϊ����", "״̬"]
+                                                                                         ,                             
+E:\PycharmProjects\comprehensive_quality\app\routers\org.py                          749         .order_by(Evaluation.e
+                                                                                         valuated_at.desc()).limit(20) 
+E:\PycharmProjects\comprehensive_quality\app\routers\org.py                          755         records.append({"items
+                                                                                         ": items, "comment": ev.commen
+                                                                                         t, "evaluated_at": ev.evaluate
+                                                                                         d_at,                         
+E:\PycharmProjects\comprehensive_quality\app\routers\stats.py                         61             Evaluation.evaluat
+                                                                                         ed_at >= sdt, Evaluation.evalu
+                                                                                         ated_at <= edt)) or 0         
+E:\PycharmProjects\comprehensive_quality\app\routers\stats.py                         64             Evaluation.evaluat
+                                                                                         ed_at >= sdt, Evaluation.evalu
+                                                                                         ated_at <= edt)) or 0         
+E:\PycharmProjects\comprehensive_quality\app\routers\stats.py                        123                Evaluation.eval
+                                                                                         uated_at >= sdt, Evaluation.ev
+                                                                                         aluated_at <= edt)            
+E:\PycharmProjects\comprehensive_quality\app\routers\stats.py                        124         .order_by(Evaluation.e
+                                                                                         valuated_at.desc()).limit(30) 
+E:\PycharmProjects\comprehensive_quality\app\services\excel_service.py                82     _style_header(ws, ["һ��ָ
+                                                                                         ��", "����ָ��", "����ָ��", "
+                                                                                         ��������", "Ĭ�Ϻ컨��", "��Ϊ
+                                                                                         ����"])                       
+E:\PycharmProjects\comprehensive_quality\app\services\excel_service.py                88         "2. ��������ֻ����
+                                                                                         �򡸴��Ľ��������Ľ�Ĭ�Ϻ컨��Ϊ
+                                                                                          0��",                         
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                  50         return [f"{name}ͬѧ��
+                                                                                         ���������������޵�����¼���ڴ�
+                                                                                         ��ʦ���½׶θ���������ע����¼
+                                                                                         ��"]                           
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                  52         f"�����������ڣ�{name}
+                                                                                         ͬѧ������ {stats['total_evalu
+                                                                                         ations']} �ε�����"           
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                  83                               
+                                                                                            Evaluation.evaluated_at >= 
+                                                                                         start,                        
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                  84                               
+                                                                                            Evaluation.evaluated_at <= 
+                                                                                         end)                          
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                  85         .order_by(Evaluation.e
+                                                                                         valuated_at.desc())).scalars()
+                                                                                         .all()                        
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                 101             "date": ev.evaluat
+                                                                                         ed_at.strftime("%Y-%m-%d"),   
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                 102             "time": ev.evaluat
+                                                                                         ed_at.strftime("%H:%M"),      
+E:\PycharmProjects\comprehensive_quality\app\services\pdf_service.py                 118                 "date": ev.eva
+                                                                                         luated_at.strftime("%Y-%m-%d")
+                                                                                         ,                             
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py                 2 """ͳ�Ʒ������������־������� 
+                                                                                         ʵ������¼���ھ�ͳһ�ڴ˴�����
+                                                                                         ��                             
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py                 5 - ��������������Ч������¼��cq
+                                                                                         _evaluation��������һ�ε����� 
+                                                                                         ��������Ϊָ�ꡣ               
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py                65         Evaluation.evaluated_a
+                                                                                         t >= start,                   
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py                66         Evaluation.evaluated_a
+                                                                                         t <= end,                     
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py                84         Evaluation.evaluated_a
+                                                                                         t >= start,                   
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py                85         Evaluation.evaluated_a
+                                                                                         t <= end,                     
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py                99             Evaluation.evaluat
+                                                                                         ed_at >= start,               
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               100             Evaluation.evaluat
+                                                                                         ed_at <= end,                 
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               123                    Evaluation.
+                                                                                         evaluated_at >= start, Evaluat
+                                                                                         ion.evaluated_at <= end)      
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               140                    Evaluation.
+                                                                                         evaluated_at >= start, Evaluat
+                                                                                         ion.evaluated_at <= end)      
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               153                    Evaluation.
+                                                                                         evaluated_at >= start, Evaluat
+                                                                                         ion.evaluated_at <= end)      
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               165                Evaluation.eval
+                                                                                         uated_at >= start, Evaluation.
+                                                                                         evaluated_at <= end)          
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               171         select(func.date_forma
+                                                                                         t(Evaluation.evaluated_at, "%Y
+                                                                                         -%m-%d").label("d"),          
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               175                Evaluation.eval
+                                                                                         uated_at >= start, Evaluation.
+                                                                                         evaluated_at <= end)          
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               218                Evaluation.eval
+                                                                                         uated_at >= start, Evaluation.
+                                                                                         evaluated_at <= end)          
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               225                Evaluation.eval
+                                                                                         uated_at >= start, Evaluation.
+                                                                                         evaluated_at <= end)          
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               232                Evaluation.eval
+                                                                                         uated_at >= start, Evaluation.
+                                                                                         evaluated_at <= end)          
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               255                Evaluation.stat
+                                                                                         us == 1, Evaluation.evaluated_
+                                                                                         at >= start,                  
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               256                Evaluation.eval
+                                                                                         uated_at <= end)              
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               275         Evaluation.status == 1
+                                                                                         , Evaluation.evaluated_at >= s
+                                                                                         tart, Evaluation.evaluated_at 
+                                                                                         <= end)                       
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               283         .where(Evaluation.stat
+                                                                                         us == 1, Evaluation.evaluated_
+                                                                                         at >= start,                  
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               284                Evaluation.eval
+                                                                                         uated_at <= end)              
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               300         .where(Evaluation.stat
+                                                                                         us == 1, Evaluation.evaluated_
+                                                                                         at >= start,                  
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               301                Evaluation.eval
+                                                                                         uated_at <= end)              
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               310         func.date_format(Evalu
+                                                                                         ation.evaluated_at, "%Y-%m-%d"
+                                                                                         ).label("d"),                 
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               313     ).where(Evaluation.status 
+                                                                                         == 1, Evaluation.evaluated_at 
+                                                                                         >= start,                     
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               314             Evaluation.evaluat
+                                                                                         ed_at <= end)                 
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               340         .where(Evaluation.stat
+                                                                                         us == 1, Evaluation.evaluated_
+                                                                                         at >= start,                  
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               341                Evaluation.eval
+                                                                                         uated_at <= end)              
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               361                    & (Evaluati
+                                                                                         on.evaluated_at >= start)     
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               362                    & (Evaluati
+                                                                                         on.evaluated_at <= end))      
+E:\PycharmProjects\comprehensive_quality\app\services\stats_service.py               379                Evaluation.eval
+                                                                                         uated_at >= start, Evaluation.
+                                                                                         evaluated_at <= end)          
+E:\PycharmProjects\comprehensive_quality\app\templates\analysis.html                  29   <div class="stat"><div class
+                                                                                         ="label">��������</div><div cl
+                                                                                         ass="value">{{ data.evaluation
+                                                                                         _count }}<small>��</small></di
+                                                                                         v><div class="hint">�˾� {{ ((
+                                                                                         data.evaluation_count / data.s
+                                                                                         tudent_count)|round(1)) if dat
+                                                                                         a.student_count else 0 }} ��</
+                                                                                         div></div>                    
+E:\PycharmProjects\comprehensive_quality\app\templates\analysis.html                  40     <div class="card-head"><h3
+                                                                                         >��������</h3><span class="mut
+                                                                                         ed fs-12">{{ period_label }}</
+                                                                                         span></div>                   
+E:\PycharmProjects\comprehensive_quality\app\templates\analysis.html                  49       <thead><tr><th style="wi
+                                                                                         dth:64px">����</th><th>ѧ��</t
+                                                                                         h><th>ѧ��</th><th>����������<
+                                                                                         /th><th>С�컨</th><th style="
+                                                                                         width:160px">ռ��</th><th styl
+                                                                                         e="width:90px">����</th></tr><
+                                                                                         /thead>                       
+E:\PycharmProjects\comprehensive_quality\app\templates\analysis.html                  77       <tr><td colspan="7"><div
+                                                                                          class="empty"><span class="bi
+                                                                                         g">?</span>�������ڻ�û�е��� 
+                                                                                         ����</div></td></tr>          
+E:\PycharmProjects\comprehensive_quality\app\templates\base.html                      22       <a class="nav-item {{ 'a
+                                                                                         ctive' if request.url.path.sta
+                                                                                         rtswith('/evaluate') }}" href=
+                                                                                         "/evaluate"><span class="ico">
+                                                                                         ?</span>ѧ������</a>          
+E:\PycharmProjects\comprehensive_quality\app\templates\base.html                      23       <a class="nav-item {{ 'a
+                                                                                         ctive' if request.url.path.sta
+                                                                                         rtswith('/records') }}" href="
+                                                                                         /records"><span class="ico">��<
+                                                                                         /span>������¼</a>            
+E:\PycharmProjects\comprehensive_quality\app\templates\classes.html                    7     <p class="page-sub">�༶��
+                                                                                         �������ɳ������Ļ�����λ��ÿ��
+                                                                                         �༶������һ�������κͶ����ο�
+                                                                                         ��ʦ��</p>                     
+E:\PycharmProjects\comprehensive_quality\app\templates\classes.html                   69             <select class="for
+                                                                                         m-select" name="grade_id" id="
+                                                                                         cGrade" required>             
+E:\PycharmProjects\comprehensive_quality\app\templates\classes.html                   74             <input class="form
+                                                                                         -control" name="name" id="cNam
+                                                                                         e" required placeholder="�磺 
+                                                                                         һ��"></div>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\class_detail.html              12     <a class="btn btn-primary"
+                                                                                          href="/evaluate?class_id={{ c
+                                                                                         ls.id }}">��������</a>        
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           13     <div class="label">���µ� 
+                                                                                         ������</div>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           34     <div class="card-head"><h3
+                                                                                         >��������</h3><span class="mut
+                                                                                         ed fs-12">{{ period_label }}</
+                                                                                         span></div>                   
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           48         <thead><tr><th>�꼶</t
+                                                                                         h><th>ѧ����</th><th>��������<
+                                                                                         /th><th>С�컨</th></tr></thea
+                                                                                         d>                            
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           60     <div class="card-head"><h3
+                                                                                         >��ʦ��������</h3><span class=
+                                                                                         "muted fs-12">����������</span
+                                                                                         ></div>                       
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           63         <thead><tr><th>��ʦ</t
+                                                                                         h><th>��������</th><th>С�컨<
+                                                                                         /th></tr></thead>             
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           68           <tr><td colspan="3">
+                                                                                         <div class="empty">���»�û�� 
+                                                                                         ������¼</div></td></tr>      
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           77   <div class="card-head"><h3> 
+                                                                                         ���µ���</h3><a class="fs-12" 
+                                                                                         href="/records">ȫ����¼ ��</a>
+                                                                                         </div>                        
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           82         <div class="t">{{ ev.e
+                                                                                         valuated_at|dt }} �� {{ tname }
+                                                                                         } ���� {{ sname }}{% if ev.flo
+                                                                                         wers %} �� <span class="flower"
+                                                                                         >+{{ ev.flowers }} ��</span>{%
+                                                                                          endif %}</div>               
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           84           {% if ev.comment %}{
+                                                                                         { ev.comment }}{% else %}<span
+                                                                                          class="muted">��δ��д������ 
+                                                                                         �ݣ�</span>{% endif %}        
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html           88       <div class="empty"><span
+                                                                                          class="big">?</span>��û�е� 
+                                                                                         ����¼��ȥ��ѧ����������ʼ��һ��
+                                                                                         ��¼��</div>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html          100   legend: { data: ['��������',
+                                                                                          'С�컨'], right: 0, top: 0, 
+                                                                                         itemWidth: 10, itemHeight: 10 
+                                                                                         },                            
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_admin.html          107     { name:'��������', type:'l
+                                                                                         ine', smooth:true, symbolSize:
+                                                                                         6, data: trend.map(function(x)
+                                                                                         {return x.count}), areaStyle:{
+                                                                                         color:'rgba(37,99,235,.10)'}, 
+                                                                                         lineStyle:{width:2.4} },      
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         13     <div class="label">�ұ��� 
+                                                                                         ����</div>                    
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         27     <div class="hint">�ɵ�����
+                                                                                         ѧ������</div>                
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         35     <a class="btn btn-primary 
+                                                                                         btn-sm" href="/evaluate">��ʼ 
+                                                                                         ����</a>                      
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         49             <span class="badge
+                                                                                         -soft">���� ��</span>          
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         62   <div class="card-head"><h3> 
+                                                                                         �������ĵ���</h3><a class="fs-
+                                                                                         12" href="/records">ȫ����¼ ��
+                                                                                         </a></div>                    
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         67         <div class="t">{{ ev.e
+                                                                                         valuated_at|dt }} �� {{ sname }
+                                                                                         }{% if ev.flowers %} �� <span c
+                                                                                         lass="flower">+{{ ev.flowers }
+                                                                                         } ��</span>{% endif %}</div>  
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         68         <div class="m">{% if e
+                                                                                         v.comment %}{{ ev.comment }}{%
+                                                                                          else %}<span class="muted">��
+                                                                                         δ��д�������ݣ�</span>{% endi
+                                                                                         f %}</div>                    
+E:\PycharmProjects\comprehensive_quality\app\templates\dashboard_teacher.html         71       <div class="empty"><span
+                                                                                          class="big">?</span>��û�е� 
+                                                                                         ����¼��ȥ��ѧ����¼��һ���ɳ�
+                                                                                         ��</div>                      
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                   2 {% block title %}ѧ������{% en
+                                                                                         dblock %}                     
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                   6   <div class="empty"><span cla
+                                                                                         ss="big">?</span>����û�пɵ� 
+                                                                                         ���İ༶������ϵ����Ա�����ο�
+                                                                                         ��ϵ</div>                    
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                  92         <div class="card-head"
+                                                                                         ><h3>���ε���</h3><span class=
+                                                                                         "flower" id="flowerSum">+0 ��<
+                                                                                         /span></div>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                  98             <label class="form
+                                                                                         -label">��������</label>      
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                 112             <label class="form
+                                                                                         -label">����ʱ��</label>      
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                 113             <input type="datet
+                                                                                         ime-local" class="form-control
+                                                                                         " name="evaluated_at">        
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                 117           <button class="btn b
+                                                                                         tn-primary w-100 py-2" type="s
+                                                                                         ubmit" id="submitBtn">�ύ����
+                                                                                         </button>                     
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                 123         <div class="card-head"
+                                                                                         ><h3>��������</h3><a class="fs
+                                                                                         -12" href="/records">���� ��</a
+                                                                                         ></div>                       
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                 128               <div class="t">{
+                                                                                         { ev.evaluated_at|dt }} �� {{ s
+                                                                                         name }}</div>                 
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                 129               <div class="m">{
+                                                                                         { ev.comment or '���޵������� 
+                                                                                         ��' }}</div>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\evaluate.html                 132             <div class="muted 
+                                                                                         fs-12">�ð໹û�е�����¼</div
+                                                                                         >                             
+E:\PycharmProjects\comprehensive_quality\app\templates\grades.html                    56           <input class="form-c
+                                                                                         ontrol" name="name" id="gName"
+                                                                                          required placeholder="�磺һ 
+                                                                                         �꼶"></div>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\indicators.html               141           <input class="form-c
+                                                                                         ontrol" name="name" id="indNam
+                                                                                         e" required></div>            
+E:\PycharmProjects\comprehensive_quality\app\templates\indicators.html               199         <input class="form-con
+                                                                                         trol" type="file" name="file" 
+                                                                                         accept=".xlsx" required>      
+E:\PycharmProjects\comprehensive_quality\app\templates\indicators.html               239           <input class="form-c
+                                                                                         ontrol" name="name" required p
+                                                                                         laceholder="�磺������ѧУ�ۺ�
+                                                                                         ��������ָ��"></div>          
+E:\PycharmProjects\comprehensive_quality\app\templates\login.html                     20           <input class="form-c
+                                                                                         ontrol" name="username" autoco
+                                                                                         mplete="username" autofocus re
+                                                                                         quired placeholder="�������˺�
+                                                                                         ">                            
+E:\PycharmProjects\comprehensive_quality\app\templates\login.html                     24           <input type="passwor
+                                                                                         d" class="form-control" name="
+                                                                                         password" autocomplete="curren
+                                                                                         t-password" required placehold
+                                                                                         er="����������">              
+E:\PycharmProjects\comprehensive_quality\app\templates\logs.html                       7     <p class="page-sub">��¼��
+                                                                                         ¼�����������������뵼������֯����
+                                                                                         �ȹؼ��������� {{ pager.total 
+                                                                                         }} ����</p>                    
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                    2 {% block title %}������¼{% en
+                                                                                         dblock %}                     
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                   44     <h3>������¼ <span class="
+                                                                                         muted fs-12">�� {{ pager.total
+                                                                                          }} ��</span></h3>            
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                   52           <th>��������</th><th
+                                                                                          style="width:80px">��ʦ</th><
+                                                                                         th style="width:78px">��Ƭ</th
+                                                                                         ><th style="width:76px">����</
+                                                                                         th></tr>                      
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                   57           <td class="nowrap fs
+                                                                                         -12 muted">{{ ev.evaluated_at|
+                                                                                         dt }}</td>                    
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                   78                 <button class=
+                                                                                         "btn btn-light btn-sm text-dan
+                                                                                         ger" data-confirm="ȷ�ϳ����� 
+                                                                                         ��������ͳ���뵵����ͬ�����¡�"
+                                                                                         >����</button>                
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                   87         <tr><td colspan="8"><d
+                                                                                         iv class="empty"><span class="
+                                                                                         big">��</span>û�з��������ĵ� 
+                                                                                         ����¼</div></td></tr>        
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                  107         <div class="modal-head
+                                                                                         er"><h5 class="modal-title">{{
+                                                                                          sname }} �� {{ ev.evaluated_at
+                                                                                         |dt }}</h5>                   
+E:\PycharmProjects\comprehensive_quality\app\templates\records.html                  112             <figure><img src="
+                                                                                         /media/{{ p.file_path }}" alt=
+                                                                                         ""><figcaption>{{ ev.comment o
+                                                                                         r '������Ƭ' }}</figcaption></
+                                                                                         figure>                       
+E:\PycharmProjects\comprehensive_quality\app\templates\settings.html                  19               <input class="fo
+                                                                                         rm-control" name="name" value=
+                                                                                         "{{ school.name }}" required><
+                                                                                         /div>                         
+E:\PycharmProjects\comprehensive_quality\app\templates\settings.html                  62             <input class="form
+                                                                                         -control" name="name" placehol
+                                                                                         der="�磺2026-2027ѧ����һѧ��
+                                                                                         " required></div>             
+E:\PycharmProjects\comprehensive_quality\app\templates\settings.html                  64             <input class="form
+                                                                                         -control" type="date" name="st
+                                                                                         art_date" required></div>     
+E:\PycharmProjects\comprehensive_quality\app\templates\settings.html                  66             <input class="form
+                                                                                         -control" type="date" name="en
+                                                                                         d_date" required></div>       
+E:\PycharmProjects\comprehensive_quality\app\templates\settings.html                  91               <input class="fo
+                                                                                         rm-control form-control-sm" ty
+                                                                                         pe="file" name="file" accept="
+                                                                                         image/*" required>            
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html                21   <div class="stat"><div class
+                                                                                         ="label">�����ܴ���</div><div 
+                                                                                         class="value">{{ data.evaluati
+                                                                                         on_count }}<small>��</small></
+                                                                                         div><div class="hint">�˾� {{ 
+                                                                                         ((data.evaluation_count / data
+                                                                                         .student_count)|round(1)) if d
+                                                                                         ata.student_count else 0 }} ��
+                                                                                         </div></div>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html                28     <div class="card-head"><h3
+                                                                                         >��������</h3><span class="mut
+                                                                                         ed fs-12">{{ period_label }}</
+                                                                                         span></div>                   
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html                42         <thead><tr><th>�꼶</t
+                                                                                         h><th>ѧ����</th><th>��������<
+                                                                                         /th><th>С�컨</th><th>�˾��� 
+                                                                                         ��</th></tr></thead>          
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html                58     <div class="card-head"><h3
+                                                                                         >��ʦ��������</h3></div>      
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html                61         <thead><tr><th style="
+                                                                                         width:56px">����</th><th>��ʦ<
+                                                                                         /th><th>��������</th><th>С�� 
+                                                                                         ��</th></tr></thead>          
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html                81       <thead><tr><th style="wi
+                                                                                         dth:64px">����</th><th>�༶</t
+                                                                                         h><th>ѧ����</th><th>��������<
+                                                                                         /th><th>С�컨</th><th style="
+                                                                                         width:220px">�컨ռ��</th><th 
+                                                                                         style="width:100px">�˾�</th><
+                                                                                         /tr></thead>                  
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html               106   legend: { data: ['��������',
+                                                                                         'С�컨'], right: 0, top: 0, i
+                                                                                         temWidth: 10, itemHeight: 10 }
+                                                                                         ,                             
+E:\PycharmProjects\comprehensive_quality\app\templates\statistics.html               113     { name:'��������', type:'l
+                                                                                         ine', smooth:true, symbolSize:
+                                                                                         5, data: trend.map(function(x)
+                                                                                         {return x.count}), areaStyle:{
+                                                                                         color:'rgba(37,99,235,.1)'} },
+E:\PycharmProjects\comprehensive_quality\app\templates\students.html                  93             <input class="form
+                                                                                         -control" name="student_no" id
+                                                                                         ="sNo" required></div>        
+E:\PycharmProjects\comprehensive_quality\app\templates\students.html                  95             <input class="form
+                                                                                         -control" name="name" id="sNam
+                                                                                         e" required></div>            
+E:\PycharmProjects\comprehensive_quality\app\templates\students.html                  99             <select class="for
+                                                                                         m-select" name="class_id" id="
+                                                                                         sClass" required>             
+E:\PycharmProjects\comprehensive_quality\app\templates\students.html                 125         <input class="form-con
+                                                                                         trol" type="file" name="file" 
+                                                                                         accept=".xlsx" required>      
+E:\PycharmProjects\comprehensive_quality\app\templates\student_analysis.html          18       <div><div class="muted f
+                                                                                         s-12">������</div><div style="
+                                                                                         font-size:22px;font-weight:700
+                                                                                         ">{{ data.evaluation_count }}<
+                                                                                         /div></div>                   
+E:\PycharmProjects\comprehensive_quality\app\templates\student_analysis.html          93   <div class="card-head"><h3> 
+                                                                                         ������¼</h3><span class="mute
+                                                                                         d fs-12">���� 30 ��</span></di
+                                                                                         v>                            
+E:\PycharmProjects\comprehensive_quality\app\templates\student_analysis.html          98         <div class="t">{{ ev.e
+                                                                                         valuated_at|dt }} �� {{ tname }
+                                                                                         }{% if ev.flowers %} �� <span c
+                                                                                         lass="flower">+{{ ev.flowers }
+                                                                                         }</span>{% endif %}</div>     
+E:\PycharmProjects\comprehensive_quality\app\templates\student_analysis.html         107       <div class="empty"><span
+                                                                                          class="big">?</span>�������� 
+                                                                                         ��û�е�����¼</div>          
+E:\PycharmProjects\comprehensive_quality\app\templates\student_analysis.html         136   legend: { data: ['��������',
+                                                                                         'С�컨'], right: 0, top: 0, i
+                                                                                         temWidth: 10, itemHeight: 10 }
+                                                                                         ,                             
+E:\PycharmProjects\comprehensive_quality\app\templates\student_analysis.html         140     { name:'��������', type:'l
+                                                                                         ine', smooth:true, symbolSize:
+                                                                                         5, data: trend.map(function(x)
+                                                                                         {return x.count}), areaStyle:{
+                                                                                         color:'rgba(37,99,235,.1)'} },
+E:\PycharmProjects\comprehensive_quality\app\templates\student_detail.html            25           <div><div class="sta
+                                                                                         t-num">{{ stats.total_evaluati
+                                                                                         ons }}</div><div class="stat-l
+                                                                                         abel">��������</div></div>    
+E:\PycharmProjects\comprehensive_quality\app\templates\student_detail.html            44       <div class="card-header"
+                                                                                         ><span class="card-title">����
+                                                                                         ����</span></div>             
+E:\PycharmProjects\comprehensive_quality\app\templates\student_detail.html            51               <span class="fw-
+                                                                                         600">{{ r['items']|map(attribu
+                                                                                         te='l3_name')|join('��') if r['
+                                                                                         items'] else '�ۺϵ���' }}</sp
+                                                                                         an>                           
+E:\PycharmProjects\comprehensive_quality\app\templates\student_detail.html            52               <span class="tex
+                                                                                         t-muted fs-12">{{ r.evaluated_
+                                                                                         at.strftime('%m-%d %H:%M') }}<
+                                                                                         /span>                        
+E:\PycharmProjects\comprehensive_quality\app\templates\student_detail.html            59         <div class="empty">�� 
+                                                                                         �޵�����¼</div>              
+E:\PycharmProjects\comprehensive_quality\app\templates\teachers.html                   8     <p class="page-sub">�� {{ 
+                                                                                         pager.total }} ���˺š���ʦ�˺�
+                                                                                         �������ɵ����İ༶��Χ��</p>   
+E:\PycharmProjects\comprehensive_quality\app\templates\teachers.html                  87             <input class="form
+                                                                                         -control" name="real_name" id=
+                                                                                         "tName" required></div>       
+E:\PycharmProjects\comprehensive_quality\app\templates\teachers.html                  89             <input class="form
+                                                                                         -control" name="username" id="
+                                                                                         tUser" required></div>        
+
+
+

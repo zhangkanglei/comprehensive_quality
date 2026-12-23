@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教师管理 · 艾瑞德学校综合素质评价系统</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="dot">艾</div>
+      <div class="brand-name">艾瑞德学校<small>综合素质评价系统</small></div>
+    </div>
+    <nav class="nav-group">
+      <div class="nav-title">教学评价</div>
+      <a class="nav-item " href="/"><span class="ico">◈</span>工作台</a>
+      <a class="nav-item " href="/evaluate"><span class="ico">✎</span>学生点评</a>
+      <a class="nav-item " href="/records"><span class="ico">≡</span>点评记录</a>
+      <a class="nav-item " href="/analysis"><span class="ico">◔</span>成长分析</a>
+
+      <div class="nav-title">数据档案</div>
+      <a class="nav-item " href="/statistics"><span class="ico">▤</span>数据统计</a>
+      <a class="nav-item " href="/archives"><span class="ico">▣</span>成长档案</a>
+
+      
+      <div class="nav-title">基础配置</div>
+      <a class="nav-item " href="/indicators"><span class="ico">⌘</span>评价指标</a>
+      <a class="nav-item " href="/grades"><span class="ico">▥</span>年级管理</a>
+      <a class="nav-item " href="/classes"><span class="ico">▦</span>班级管理</a>
+      <a class="nav-item " href="/students"><span class="ico">☺</span>学生名册</a>
+      
+      <a class="nav-item active" href="/teachers"><span class="ico">♜</span>教师账号</a>
+      
+      
+
+      
+      <div class="nav-title">系统</div>
+      <a class="nav-item " href="/settings"><span class="ico">⚙</span>系统设置</a>
+      <a class="nav-item " href="/logs"><span class="ico">☰</span>操作日志</a>
+      
+    </nav>
+    <div class="sidebar-footer">艾瑞德学校 · v1.0</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">教师管理</h1>
+        
+      </div>
+      <div class="user-chip">
+        <div class="avatar">
+          张
+        </div>
+        <div class="user-meta">
+          <strong>张康磊</strong>
+          <span>系统超级管理员 · 信息中心</span>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">账号</button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/change-password">修改密码</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="/logout">退出登录</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      
+      <div class="alert alert-success" data-auto>欢迎回来，张康磊老师</div>
+      
+      
+
+<div class="page-head">
+  <div>
+    <h1>教师管理</h1>
+    <p class="page-sub">共 9 个账号。教师账号决定其可点评的班级范围。</p>
+  </div>
+  
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#teacherModal" onclick="fillTeacher()">+ 新增教师</button>
+  
+</div>
+
+<div class="card">
+  <div class="card-body pb-0">
+    <form class="filter-bar" method="get" action="/teachers">
+      <select class="form-select" name="role">
+        <option value="">全部角色</option>
+        <option value="super_admin" >超级管理员</option><option value="school_admin" >学校管理员</option><option value="grade_admin" >年级管理员</option><option value="teacher" >教师</option>
+      </select>
+      <input class="form-control" name="keyword" value="" placeholder="搜索姓名 / 账号 / 手机号">
+      <button class="btn btn-primary">查询</button>
+      <a class="btn btn-light" href="/teachers">重置</a>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>教师</th><th>账号</th><th>角色</th><th>任教班级</th><th>手机号</th><th>状态</th><th class="text-end">操作</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td><span class="fw-600">李思远</span></td>
+          <td class="text-muted">grade1</td>
+          <td><span class="badge badge-soft-primary">年级管理员</span></td>
+          <td>
+            <span class="text-muted fs-13">未配置</span>
+          </td>
+          <td class="text-muted">—</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(9, "grade1", "\u674e\u601d\u8fdc", "", "grade_admin", "\u4e00\u5e74\u7ea7\u7ec4")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="9" data-name="李思远"
+              data-classes='[]'
+              data-head="0"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/9/reset-password" class="d-inline" data-confirm="重置 李思远 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/9/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">周雪梅</span></td>
+          <td class="text-muted">principal</td>
+          <td><span class="badge badge-soft-primary">学校管理员</span></td>
+          <td>
+            <span class="text-muted fs-13">未配置</span>
+          </td>
+          <td class="text-muted">—</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(2, "principal", "\u5468\u96ea\u6885", "", "school_admin", "\u6821\u957f\u5ba4")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="2" data-name="周雪梅"
+              data-classes='[]'
+              data-head="0"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/2/reset-password" class="d-inline" data-confirm="重置 周雪梅 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/2/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">张康磊</span><span class="badge badge-soft-primary ms-1">我</span></td>
+          <td class="text-muted">admin</td>
+          <td><span class="badge badge-soft-primary">超级管理员</span></td>
+          <td>
+            <span class="text-muted fs-13">未配置</span>
+          </td>
+          <td class="text-muted">—</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(1, "admin", "\u5f20\u5eb7\u78ca", "", "super_admin", "\u4fe1\u606f\u4e2d\u5fc3")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="1" data-name="张康磊"
+              data-classes='[]'
+              data-head="0"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/1/reset-password" class="d-inline" data-confirm="重置 张康磊 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/1/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">刘芳</span></td>
+          <td class="text-muted">liufang</td>
+          <td><span class="badge badge-soft-primary">教师</span></td>
+          <td>
+            
+              <span class="tag">三年级一班·班主任</span>
+            
+          </td>
+          <td class="text-muted">13851446022</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(7, "liufang", "\u5218\u82b3", "13851446022", "teacher", "\u8bed\u6587")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="7" data-name="刘芳"
+              data-classes='[5]'
+              data-head="5"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/7/reset-password" class="d-inline" data-confirm="重置 刘芳 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/7/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">孙浩</span></td>
+          <td class="text-muted">sunhao</td>
+          <td><span class="badge badge-soft-primary">教师</span></td>
+          <td>
+            
+              <span class="tag">三年级二班·班主任</span>
+            
+          </td>
+          <td class="text-muted">13849069963</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(8, "sunhao", "\u5b59\u6d69", "13849069963", "teacher", "\u6570\u5b66")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="8" data-name="孙浩"
+              data-classes='[6]'
+              data-head="6"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/8/reset-password" class="d-inline" data-confirm="重置 孙浩 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/8/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">李思远</span></td>
+          <td class="text-muted">lisiyuan</td>
+          <td><span class="badge badge-soft-primary">教师</span></td>
+          <td>
+            
+              <span class="tag">一年级二班·班主任</span>
+            
+          </td>
+          <td class="text-muted">13812796757</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(4, "lisiyuan", "\u674e\u601d\u8fdc", "13812796757", "teacher", "\u6570\u5b66")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="4" data-name="李思远"
+              data-classes='[2]'
+              data-head="2"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/4/reset-password" class="d-inline" data-confirm="重置 李思远 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/4/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">王雅静</span></td>
+          <td class="text-muted">wangyajing</td>
+          <td><span class="badge badge-soft-primary">教师</span></td>
+          <td>
+            
+              <span class="tag">一年级一班·班主任</span>
+            
+          </td>
+          <td class="text-muted">13871834138</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(3, "wangyajing", "\u738b\u96c5\u9759", "13871834138", "teacher", "\u8bed\u6587")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="3" data-name="王雅静"
+              data-classes='[1]'
+              data-head="1"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/3/reset-password" class="d-inline" data-confirm="重置 王雅静 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/3/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">赵明</span></td>
+          <td class="text-muted">zhaoming</td>
+          <td><span class="badge badge-soft-primary">教师</span></td>
+          <td>
+            
+              <span class="tag">二年级二班·班主任</span>
+            
+          </td>
+          <td class="text-muted">13882012331</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(6, "zhaoming", "\u8d75\u660e", "13882012331", "teacher", "\u6570\u5b66")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="6" data-name="赵明"
+              data-classes='[4]'
+              data-head="4"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/6/reset-password" class="d-inline" data-confirm="重置 赵明 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/6/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+        <tr>
+          <td><span class="fw-600">陈慧</span></td>
+          <td class="text-muted">chenhui</td>
+          <td><span class="badge badge-soft-primary">教师</span></td>
+          <td>
+            
+              <span class="tag">二年级一班·班主任</span>
+            
+          </td>
+          <td class="text-muted">13877905107</td>
+          <td><span class="badge badge-soft-success">启用</span></td>
+          
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teacherModal"
+              onclick='fillTeacher(5, "chenhui", "\u9648\u6167", "13877905107", "teacher", "\u8bed\u6587")'>编辑</button>
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#teachModal"
+              data-id="5" data-name="陈慧"
+              data-classes='[3]'
+              data-head="3"
+              onclick="fillTeach(this)">任教</button>
+            <form method="post" action="/teachers/5/reset-password" class="d-inline" data-confirm="重置 陈慧 的密码？">
+              <button class="btn btn-sm btn-outline-secondary">重置密码</button>
+            </form>
+            <form method="post" action="/teachers/5/toggle" class="d-inline" data-confirm="切换该账号状态？">
+              <button class="btn btn-sm btn-outline-secondary">停用</button>
+            </form>
+          </td>
+          
+        </tr>
+      
+      </tbody>
+    </table>
+  </div>
+  
+</div>
+
+
+<div class="modal fade" id="teacherModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <form class="modal-content" method="post" id="teacherForm" action="/teachers/create">
+      <div class="modal-header"><h5 class="modal-title" id="teacherTitle">新增教师</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">姓名 <span class="req">*</span></label>
+            <input class="form-control" name="real_name" id="tName" required></div>
+          <div class="col-md-6"><label class="form-label">登录账号 <span class="req">*</span></label>
+            <input class="form-control" name="username" id="tUser" required></div>
+          <div class="col-md-6"><label class="form-label">手机号</label>
+            <input class="form-control" name="phone" id="tPhone"></div>
+          <div class="col-md-6"><label class="form-label">角色</label>
+            <select class="form-select" name="role" id="tRole">
+              <option value="super_admin">超级管理员</option><option value="school_admin">学校管理员</option><option value="grade_admin">年级管理员</option><option value="teacher">教师</option>
+            </select></div>
+          <div class="col-md-6"><label class="form-label">部门 / 学科</label>
+            <input class="form-control" name="department" id="tDept" placeholder="如：语文组"></div>
+          <div class="col-md-6"><label class="form-label">初始密码</label>
+            <input class="form-control" name="password" id="tPwd" placeholder="留空默认 Cq@123456"></div>
+          <div class="col-12" id="teachBox">
+            <label class="form-label">任教班级</label>
+            <div class="check-grid">
+              
+              <label class="check-item"><input type="checkbox" name="class_ids" value="1"> 一年级一班</label>
+              
+              <label class="check-item"><input type="checkbox" name="class_ids" value="2"> 一年级二班</label>
+              
+              <label class="check-item"><input type="checkbox" name="class_ids" value="3"> 二年级一班</label>
+              
+              <label class="check-item"><input type="checkbox" name="class_ids" value="4"> 二年级二班</label>
+              
+              <label class="check-item"><input type="checkbox" name="class_ids" value="5"> 三年级一班</label>
+              
+              <label class="check-item"><input type="checkbox" name="class_ids" value="6"> 三年级二班</label>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="teachModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="teachForm">
+      <div class="modal-header"><h5 class="modal-title">配置任教 · <span id="teachName"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <label class="form-label">任教班级</label>
+        <div class="check-grid mb-3">
+          
+          <label class="check-item"><input type="checkbox" name="class_ids" value="1" data-cid="1"> 一年级一班</label>
+          
+          <label class="check-item"><input type="checkbox" name="class_ids" value="2" data-cid="2"> 一年级二班</label>
+          
+          <label class="check-item"><input type="checkbox" name="class_ids" value="3" data-cid="3"> 二年级一班</label>
+          
+          <label class="check-item"><input type="checkbox" name="class_ids" value="4" data-cid="4"> 二年级二班</label>
+          
+          <label class="check-item"><input type="checkbox" name="class_ids" value="5" data-cid="5"> 三年级一班</label>
+          
+          <label class="check-item"><input type="checkbox" name="class_ids" value="6" data-cid="6"> 三年级二班</label>
+          
+        </div>
+        <label class="form-label">班主任班级</label>
+        <select class="form-select" name="head_class_id">
+          <option value="">不担任班主任</option>
+          <option value="1">一年级一班</option><option value="2">一年级二班</option><option value="3">二年级一班</option><option value="4">二年级二班</option><option value="5">三年级一班</option><option value="6">三年级二班</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function fillTeacher(id, username, name, phone, role, dept) {
+  const f = document.getElementById('teacherForm');
+  document.getElementById('teacherTitle').textContent = id ? '编辑教师' : '新增教师';
+  f.action = id ? `/teachers/${id}/edit` : '/teachers/create';
+  document.getElementById('tName').value = name || '';
+  document.getElementById('tUser').value = username || '';
+  document.getElementById('tPhone').value = phone || '';
+  document.getElementById('tRole').value = role || 'teacher';
+  document.getElementById('tDept').value = dept || '';
+  document.getElementById('tPwd').value = '';
+  document.getElementById('tPwd').closest('.col-md-6').style.display = id ? 'none' : '';
+  document.getElementById('teachBox').style.display = id ? 'none' : '';
+}
+function fillTeach(btn) {
+  const id = btn.dataset.id;
+  document.getElementById('teachName').textContent = btn.dataset.name;
+  document.getElementById('teachForm').action = `/teachers/${id}/teachings`;
+  const sel = JSON.parse(btn.dataset.classes || '[]').map(String);
+  document.querySelectorAll('#teachModal input[name="class_ids"]').forEach(cb => {
+    cb.checked = sel.includes(cb.dataset.cid);
+  });
+  document.querySelector('#teachModal select[name="head_class_id"]').value = btn.dataset.head || '';
+}
+</script>
+
+
+    </div>
+  </main>
+</div>
+
+
+<script src="/static/vendor/echarts.min.js"></script>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

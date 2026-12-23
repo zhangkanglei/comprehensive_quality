@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}年级管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>年级管理</h1>
+    <p class="page-sub">维护学校年级结构，年级是班级、学生和统计汇总的基础层级。</p>
+  </div>
+  {% if can_manage %}
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#gradeModal" onclick="fillGrade()">+ 新增年级</button>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>年级</th><th>代码</th><th class="text-center">班级</th><th class="text-center">学生</th>
+            <th class="text-center">任课教师</th><th class="text-center">排序</th>{% if can_manage %}<th class="text-end">操作</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><span class="fw-600">{{ r.g.name }}</span></td>
+          <td class="text-muted">{{ r.g.code or '—' }}</td>
+          <td class="text-center"><a href="/classes?grade_id={{ r.g.id }}">{{ r.classes }}</a></td>
+          <td class="text-center">{{ r.students }}</td>
+          <td class="text-center">{{ r.teachers }}</td>
+          <td class="text-center text-muted">{{ r.g.sort_order }}</td>
+          {% if can_manage %}
+          <td class="text-end">
+            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#gradeModal"
+                    onclick='fillGrade({{ r.g.id }}, {{ r.g.name|tojson }}, {{ (r.g.code or "")|tojson }}, {{ r.g.sort_order }})'>编辑</button>
+            <form method="post" action="/grades/{{ r.g.id }}/delete" class="d-inline" data-confirm="删除年级「{{ r.g.name }}」？该操作不可恢复。">
+              <button class="btn btn-sm btn-outline-danger">删除</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="7"><div class="empty">还没有年级，先新增一个吧。</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_manage %}
+<div class="modal fade" id="gradeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="gradeForm" action="/grades/create">
+      <div class="modal-header"><h5 class="modal-title" id="gradeTitle">新增年级</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">年级名称 <span class="req">*</span></label>
+          <input class="form-control" name="name" id="gName" required placeholder="如：一年级"></div>
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label">代码</label>
+            <input class="form-control" name="code" id="gCode" placeholder="如：G1"></div>
+          <div class="col-6"><label class="form-label">排序</label>
+            <input class="form-control" type="number" name="sort_order" id="gSort" value="0"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function fillGrade(id, name, code, sort) {
+  const f = document.getElementById('gradeForm');
+  document.getElementById('gradeTitle').textContent = id ? '编辑年级' : '新增年级';
+  f.action = id ? `/grades/${id}/edit` : '/grades/create';
+  document.getElementById('gName').value = name || '';
+  document.getElementById('gCode').value = code || '';
+  document.getElementById('gSort').value = sort || 0;
+}
+</script>
+{% endif %}
+{% endblock %}

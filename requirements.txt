@@ -1,0 +1,17 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+SQLAlchemy>=2.0
+PyMySQL>=1.1
+pydantic>=2.6
+Jinja2>=3.1
+python-multipart>=0.0.9
+bcrypt>=4.1
+Pillow>=10.0
+openpyxl>=3.1
+python-dotenv>=1.0
+itsdangerous>=2.1
+playwright>=1.44
+pypdf>=4.2
+pymupdf>=1.24
+# optional: render generated PDF for self-check
+pymupdf>=1.24

@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}学生点评{% endblock %}
+{% block content %}
+{% if not classes %}
+<div class="card-cq"><div class="card-body">
+  <div class="empty"><span class="big">▦</span>您还没有可点评的班级，请联系管理员配置任课关系</div>
+</div></div>
+{% else %}
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <div class="page-tabs">
+    {% for c, gname in classes %}
+    <a class="{{ 'active' if c.id == class_id }}" href="/evaluate?class_id={{ c.id }}">{{ gname }} {{ c.name }}</a>
+    {% endfor %}
+  </div>
+  <div class="muted fs-12">
+    {% if template %}评价方案：<span class="badge-soft">{{ template.name }}</span>{% else %}<span class="text-danger">该班尚未配置评价指标</span>{% endif %}
+  </div>
+</div>
+
+<form method="post" action="/evaluate" enctype="multipart/form-data" id="evalForm" data-once>
+  <input type="hidden" name="class_id" value="{{ class_id }}">
+  <div class="eval-layout">
+    <div>
+      <div class="card-cq mb-3">
+        <div class="card-head">
+          <h3>选择学生 <span class="muted fs-12">已选 <b id="stuCount">0</b> 人</span></h3>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-light btn-sm" id="selectAll">全选</button>
+            <button type="button" class="btn btn-light btn-sm" id="clearAll">清空</button>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if students %}
+          <div class="student-grid" id="studentGrid">
+            {% for s in students %}
+            <label class="student-card {{ 'on' if preselect == s.id }}" data-student="{{ s.id }}">
+              <input type="checkbox" name="student_ids" value="{{ s.id }}" class="d-none" {{ 'checked' if preselect == s.id }}>
+              <span class="tick">✓</span>
+              {% if flowers_map and flowers_map.get(s.id) %}<span class="fl">✿{{ flowers_map[s.id] }}</span>{% endif %}
+              <span class="pic">
+                {% if s.avatar_path %}<img src="/media/{{ s.avatar_path }}" alt="">{% else %}{{ s.name[0] }}{% endif %}
+              </span>
+              <span class="nm">{{ s.name }}</span>
+              <span class="no">{{ s.student_no }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty"><span class="big">☺</span>该班级暂无在册学生</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card-cq">
+        <div class="card-head">
+          <h3>选择评价行为</h3>
+          <div class="muted fs-12">绿色为值得表扬 · 橙色为待改进</div>
+        </div>
+        <div class="card-body">
+          {% if tree %}
+          <div class="ind-tree">
+            {% for l1 in tree %}
+            <div class="l1">
+              <div class="l1-head">{{ l1.name }}</div>
+              {% for l2 in l1.children %}
+                {% if l2.children %}
+                <div class="l2-label">{{ l2.name }}</div>
+                <div class="chip-row">
+                  {% for l3 in l2.children %}
+                  <label class="chip {{ 'improve' if l3.eval_type == 'improve' }}"
+                         data-type="{{ l3.eval_type }}" data-flowers="{{ l3.default_flowers }}"
+                         data-l1="{{ l1.name }}" data-l2="{{ l2.name }}" title="{{ l3.description or '' }}">
+                    <input type="checkbox" name="indicator_ids" value="{{ l3.id }}" class="d-none">
+                    {{ l3.name }}{% if l3.default_flowers %}<span class="plus">+{{ l3.default_flowers }}</span>{% endif %}
+                  </label>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty"><span class="big">⌘</span>尚未配置评价指标，请管理员在「评价指标」中维护</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <aside style="position:sticky;top:78px">
+      <div class="card-cq">
+        <div class="card-head"><h3>本次点评</h3><span class="flower" id="flowerSum">+0 朵</span></div>
+        <div class="card-body">
+          <div class="mb-2 fs-12 muted">已选行为</div>
+          <div class="selected-box mb-3" id="selBox"><span class="muted fs-12">点击左侧行为标签进行选择</span></div>
+
+          <div class="mb-3">
+            <label class="form-label">点评内容（可选）</label>
+            <textarea class="form-control" name="comment" rows="3" maxlength="500"
+                      placeholder="记录具体表现，例如：主动帮助同学整理书桌，并坚持了一周"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">现场照片（可选，最多 6 张）</label>
+            <label class="photo-drop d-block" for="photoInput">点击选择或拖入图片 · JPG/PNG/WEBP</label>
+            <input type="file" id="photoInput" name="photos" accept="image/*" multiple class="d-none"
+                   data-preview="#photoPreview">
+            <div class="photo-preview" id="photoPreview"></div>
+          </div>
+
+          <button class="btn btn-primary w-100 py-2" type="submit" id="submitBtn">提交点评</button>
+          <div class="muted fs-12 mt-2 text-center">提交后将即时计入统计与成长档案</div>
+        </div>
+      </div>
+
+      <div class="card-cq mt-3">
+        <div class="card-head"><h3>最近点评</h3><a class="fs-12" href="/records">更多 →</a></div>
+        <div class="card-body">
+          <div class="timeline">
+            {% for ev, sname, tname in recent %}
+            <div class="tl-item {{ ev.eval_type }}">
+              <div class="t">{{ ev.evaluated_at|dt }} · {{ sname }}</div>
+              <div class="m">{{ ev.comment or '（无点评内容）' }}</div>
+            </div>
+            {% else %}
+            <div class="muted fs-12">该班还没有点评记录</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var grid = document.getElementById('studentGrid');
+  if (!grid) return;
+  var stuCount = document.getElementById('stuCount');
+  var selBox = document.getElementById('selBox');
+  var flowerSum = document.getElementById('flowerSum');
+  var submitBtn = document.getElementById('submitBtn');
+
+  function refresh() {
+    var stu = grid.querySelectorAll('input[name=student_ids]:checked').length;
+    stuCount.textContent = stu;
+    var chips = document.querySelectorAll('.chip input:checked');
+    var flowers = 0, html = '';
+    chips.forEach(function (cb) {
+      var chip = cb.closest('.chip');
+      var f = parseInt(chip.dataset.flowers || '0', 10);
+      flowers += f;
+      var type = chip.dataset.type;
+      html += '<span class="sel-tag ' + (type === 'improve' ? 'improve' : '') + '">'
+        + '<b>' + chip.textContent.trim().replace(/\+\d+$/, '') + '</b>'
+        + (f ? '<span class="flower">+' + f + '</span>' : '')
+        + '<span class="x" data-id="' + cb.value + '">×</span></span>';
+    });
+    if (!html) html = '<span class="muted fs-12">点击左侧行为标签进行选择</span>';
+    selBox.innerHTML = html;
+    flowerSum.textContent = '+' + flowers + ' 朵';
+    submitBtn.disabled = !(stu > 0 && chips.length > 0);
+    submitBtn.classList.toggle('disabled', submitBtn.disabled);
+  }
+
+  // 学生卡片：label 包裹 checkbox，阻止浏览器默认转发造成的二次切换，统一由脚本控制
+  grid.querySelectorAll('.student-card').forEach(function (card) {
+    var cb = card.querySelector('input[name=student_ids]');
+    if (!cb) return;
+    card.addEventListener('click', function (e) {
+      if (e.target === cb) return;
+      e.preventDefault();
+      cb.checked = !cb.checked;
+      card.classList.toggle('on', cb.checked);
+      refresh();
+    });
+  });
+
+  // 评价行为标签：同样避免 label 默认行为与脚本手动切换叠加，导致点了没反应
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    var cb = chip.querySelector('input');
+    if (!cb) return;
+    chip.addEventListener('click', function (e) {
+      if (e.target === cb) return;
+      e.preventDefault();
+      cb.checked = !cb.checked;
+      chip.classList.toggle('on', cb.checked);
+      refresh();
+    });
+  });
+
+  selBox.addEventListener('click', function (e) {
+    if (e.target.classList.contains('x')) {
+      var id = e.target.dataset.id;
+      var cb = document.querySelector('.chip input[value="' + id + '"]');
+      if (cb) { cb.checked = false; cb.closest('.chip').classList.remove('on'); refresh(); }
+    }
+  });
+
+  document.getElementById('selectAll').addEventListener('click', function () {
+    grid.querySelectorAll('input[name=student_ids]').forEach(function (cb) {
+      cb.checked = true;
+      cb.closest('.student-card').classList.add('on');
+    });
+    refresh();
+  });
+  document.getElementById('clearAll').addEventListener('click', function () {
+    grid.querySelectorAll('input[name=student_ids]').forEach(function (cb) {
+      cb.checked = false;
+      cb.closest('.student-card').classList.remove('on');
+    });
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
+{% endblock %}

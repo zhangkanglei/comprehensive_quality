@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}成长分析{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div class="page-tabs">
+    {% for c, gname in classes %}
+    <a class="{{ 'active' if c.id == class_id }}" href="/analysis?class_id={{ c.id }}&period={{ period }}">{{ gname }} {{ c.name }}</a>
+    {% endfor %}
+  </div>
+  <form class="d-flex gap-2 align-items-center" method="get" action="/analysis">
+    <input type="hidden" name="class_id" value="{{ class_id or '' }}">
+    <select class="form-select form-select-sm" name="period" style="width:130px" onchange="this.form.submit()">
+      <option value="week" {{ 'selected' if period == 'week' }}>本周</option>
+      <option value="month" {{ 'selected' if period == 'month' }}>本月</option>
+      <option value="semester" {{ 'selected' if period == 'semester' }}>本学期</option>
+      <option value="custom" {{ 'selected' if period == 'custom' }}>自定义</option>
+    </select>
+    {% if period == 'custom' %}
+    <input type="date" class="form-control form-control-sm" name="start" value="{{ start }}" style="width:140px">
+    <input type="date" class="form-control form-control-sm" name="end" value="{{ end }}" style="width:140px">
+    <button class="btn btn-light btn-sm">应用</button>
+    {% endif %}
+    <span class="muted fs-12">{{ period_label }}</span>
+  </form>
+</div>
+
+<div class="stat-grid mb-3">
+  <div class="stat"><div class="label">班级学生</div><div class="value">{{ data.student_count }}<small>人</small></div><div class="hint">{{ grade.name if grade }}{{ cls.name if cls }}</div></div>
+  <div class="stat"><div class="label">点评次数</div><div class="value">{{ data.evaluation_count }}<small>次</small></div><div class="hint">人均 {{ ((data.evaluation_count / data.student_count)|round(1)) if data.student_count else 0 }} 次</div></div>
+  <div class="stat"><div class="label">累计小红花</div><div class="value" style="color:#ef4444">{{ data.flowers }}<small>朵</small></div><div class="hint">人均 {{ ((data.flowers / data.student_count)|round(1)) if data.student_count else 0 }} 朵</div></div>
+  <div class="stat"><div class="label">待改进行为</div><div class="value" style="color:#ea580c">{{ data.improve_count }}<small>条</small></div><div class="hint">占全部行为 {{ ((data.improve_count * 100 / (data.praise_count + data.improve_count))|round(1)) if (data.praise_count + data.improve_count) else 0 }}%</div></div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card-cq">
+    <div class="card-head"><h3>一级指标分布</h3><span class="muted fs-12">行为发生次数</span></div>
+    <div class="card-body"><div id="dimChart" class="chart"></div></div>
+  </div>
+  <div class="card-cq">
+    <div class="card-head"><h3>点评趋势</h3><span class="muted fs-12">{{ period_label }}</span></div>
+    <div class="card-body"><div id="trendChart" class="chart"></div></div>
+  </div>
+</div>
+
+<div class="card-cq">
+  <div class="card-head"><h3>学生成长排行</h3><span class="muted fs-12">按小红花数量排序 · 点击查看个人分析</span></div>
+  <div class="card-body tight">
+    <table class="table table-hover">
+      <thead><tr><th style="width:64px">名次</th><th>学生</th><th>学号</th><th>被点评次数</th><th>小红花</th><th style="width:160px">占比</th><th style="width:90px">操作</th></tr></thead>
+      <tbody>
+      {% set maxf = (ranking|map(attribute='flowers')|max) if ranking else 1 %}
+      {% for r in ranking %}
+      <tr>
+        <td>
+          {% if loop.index <= 3 %}<span class="badge-soft" style="background:#fef3c7;color:#b45309">TOP {{ loop.index }}</span>
+          {% else %}<span class="muted">{{ loop.index }}</span>{% endif %}
+        </td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <span class="avatar" style="width:28px;height:28px;font-size:12px">
+              {% if r.avatar %}<img src="/media/{{ r.avatar }}" alt="">{% else %}{{ r.name[0] }}{% endif %}
+            </span>
+            <b>{{ r.name }}</b>
+          </div>
+        </td>
+        <td class="muted fs-12">{{ r.student_no }}</td>
+        <td>{{ r.evaluations }}</td>
+        <td class="flower">{{ r.flowers }}</td>
+        <td>
+          <div class="progress" style="height:6px;background:#f1f5f9">
+            <div class="progress-bar" style="width:{{ (r.flowers * 100 / maxf) if maxf else 0 }}%;background:#f87171"></div>
+          </div>
+        </td>
+        <td><a class="fs-12" href="/analysis/student/{{ r.id }}">成长分析 →</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7"><div class="empty"><span class="big">◔</span>该周期内还没有点评数据</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var l1 = {{ data.by_l1|tojson }};
+cqChart('dimChart', {
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  grid: { left: 10, right: 20, top: 20, bottom: 10, containLabel: true },
+  xAxis: { type: 'value', splitLine: { lineStyle: { color: '#f1f5f9' } }, axisLabel: { color: '#94a3b8' } },
+  yAxis: { type: 'category', data: l1.map(function(x){return x.name}).reverse(), axisLine:{show:false}, axisTick:{show:false}, axisLabel:{color:'#475569'} },
+  series: [{ type: 'bar', barWidth: 14, itemStyle: { color: '#3b82f6', borderRadius: [0,4,4,0] },
+             data: l1.map(function(x){return x.count}).reverse(),
+             label: { show: true, position: 'right', color: '#64748b', fontSize: 11 } }]
+});
+var trend = {{ data.trend|tojson }};
+cqChart('trendChart', {
+  tooltip: { trigger: 'axis' },
+  xAxis: { type: 'category', data: trend.map(function(x){return x.label.slice(5)}), axisLine:{lineStyle:{color:'#e6eaf2'}}, axisLabel:{color:'#94a3b8'} },
+  yAxis: { type: 'value', splitLine:{lineStyle:{color:'#f1f5f9'}}, axisLabel:{color:'#94a3b8'} },
+  series: [{ type: 'line', smooth: true, symbolSize: 6, data: trend.map(function(x){return x.count}),
+             areaStyle: { color: 'rgba(37,99,235,.10)' }, lineStyle: { width: 2.4 } }]
+});
+</script>
+{% endblock %}

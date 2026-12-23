@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{ student.name }} · 综合素质成长档案</title>
+<script>{{ echarts_inline|safe }}</script>
+<style>
+  @page { size: A4; margin: 0; }
+  @media screen {
+    body { background: #e8edf5; padding: 8mm 0; }
+    .page { margin: 0 auto 8mm; box-shadow: 0 6px 24px rgba(15, 42, 92, .16); }
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Source Han Sans CN", sans-serif;
+    color: #1f2937; font-size: 10.5pt; line-height: 1.75;
+  }
+  .page {
+    width: 210mm; height: 297mm; position: relative; overflow: hidden;
+    page-break-after: always; background: #fff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .pad { padding: 20mm 18mm; height: 100%; position: relative; }
+
+  /* ---------- 封面 ---------- */
+  .cover { background: linear-gradient(160deg, #0f2a5c 0%, #1d4ed8 55%, #38bdf8 100%); color: #fff; }
+  .cover.bg { background-size: cover; background-position: center; }
+  .cover .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,23,53,.72) 0%, rgba(12,35,80,.55) 45%, rgba(9,23,53,.86) 100%); }
+  .cover .inner { position: relative; height: 100%; padding: 24mm 20mm; display: flex; flex-direction: column; }
+  .cover .logo { height: 20mm; width: auto; margin-bottom: 6mm; filter: brightness(0) invert(1); }
+  .cover .school { font-size: 15pt; letter-spacing: 6px; font-weight: 600; }
+  .cover .motto { font-size: 9pt; letter-spacing: 3px; opacity: .82; margin-top: 2mm; }
+  .cover .spacer { flex: 1; }
+  .cover h1 { font-size: 34pt; line-height: 1.35; margin: 0; letter-spacing: 4px; font-weight: 700; }
+  .cover .en { font-size: 8pt; letter-spacing: 4px; opacity: .7; margin-top: 3mm; text-transform: uppercase; }
+  .cover .year { margin-top: 6mm; font-size: 11pt; letter-spacing: 2px; opacity: .9; }
+  .cover .card {
+    margin-top: 14mm; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28);
+    border-radius: 4mm; padding: 7mm 9mm; backdrop-filter: blur(2px);
+  }
+  .cover .card .r { display: flex; justify-content: space-between; padding: 2.2mm 0; border-bottom: 1px dashed rgba(255,255,255,.22); }
+  .cover .card .r:last-child { border-bottom: 0; }
+  .cover .card .k { opacity: .78; font-size: 9.5pt; letter-spacing: 2px; }
+  .cover .card .v { font-weight: 600; font-size: 11pt; }
+  .cover .foot { margin-top: 10mm; font-size: 8.5pt; opacity: .72; letter-spacing: 1px; }
+
+  /* ---------- 通用标题 ---------- */
+  .sec-head { display: flex; align-items: baseline; gap: 4mm; border-bottom: 2px solid #e5eaf2; padding-bottom: 3mm; margin-bottom: 7mm; }
+  .sec-head .idx { font-size: 9pt; color: #94a3b8; letter-spacing: 2px; }
+  .sec-head h2 { font-size: 18pt; margin: 0; letter-spacing: 2px; color: #0f2a5c; }
+  .sec-head .line { flex: 1; }
+
+  /* ---------- 寄语 ---------- */
+  .msg-page { background: #fbfcfe; background-size: cover; background-position: center; }
+  .msg-page .veil { position: absolute; inset: 0; background: rgba(255,255,255,.86); }
+  .msg-inner { position: relative; height: 100%; padding: 28mm 24mm; display: flex; flex-direction: column; }
+  .msg-title { font-size: 22pt; color: #0f2a5c; letter-spacing: 6px; margin-bottom: 4mm; }
+  .msg-sub { font-size: 9pt; color: #64748b; letter-spacing: 3px; margin-bottom: 14mm; }
+  .msg-body { font-size: 12pt; line-height: 2.15; color: #24303f; text-indent: 2em; white-space: pre-wrap; }
+  .msg-sign { margin-top: auto; text-align: right; font-size: 11pt; color: #334155; }
+  .msg-sign .date { font-size: 9pt; color: #64748b; margin-top: 2mm; }
+
+  /* ---------- 概况 ---------- */
+  .stu-bar { display: flex; align-items: center; gap: 6mm; background: #f6f9ff; border: 1px solid #e3ecff; border-radius: 4mm; padding: 6mm 8mm; margin-bottom: 8mm; }
+  .stu-bar .avatar { width: 22mm; height: 22mm; border-radius: 50%; overflow: hidden; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 20pt; color: #1d4ed8; font-weight: 700; flex: none; }
+  .stu-bar .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .stu-bar .name { font-size: 16pt; font-weight: 700; color: #0f2a5c; }
+  .stu-bar .meta { font-size: 9pt; color: #64748b; margin-top: 1mm; }
+  .kpis { display: flex; gap: 4mm; margin-bottom: 8mm; }
+  .kpi { flex: 1; border-radius: 3mm; padding: 5mm 4mm; background: #fff; border: 1px solid #e8eef7; text-align: center; }
+  .kpi .n { font-size: 22pt; font-weight: 700; color: #1d4ed8; line-height: 1.2; }
+  .kpi .l { font-size: 8.5pt; color: #64748b; letter-spacing: 1px; margin-top: 1mm; }
+  .kpi.warm .n { color: #e05a4b; }
+  .kpi.warn .n { color: #d97706; }
+  .chart-box { border: 1px solid #eef2f8; border-radius: 3mm; padding: 3mm; }
+  .chart-title { font-size: 9.5pt; color: #475569; letter-spacing: 1px; margin: 0 0 1mm 2mm; }
+  .photos.single { grid-template-columns: 1fr; }
+  .photos.single .photo .img { height: 128mm; background: #f8fafc; }
+  .photos.single .photo .img img { object-fit: contain; }
+  .photos.single.two .photo .img { height: 92mm; }
+  .keywords { margin-top: 10mm; }
+  .kw-title { font-size: 9.5pt; color: #64748b; margin-bottom: 4mm; letter-spacing: .5px; }
+  .kw-list { display: flex; flex-wrap: wrap; gap: 2.5mm; }
+  .kw-list span {
+    display: inline-block; padding: 1.8mm 4mm; border-radius: 20px;
+    background: #eef4ff; color: #1d4ed8; font-size: 9pt;
+  }
+  .donut {
+    width: 44mm; height: 44mm; border-radius: 50%; margin: 3mm auto 4mm; position: relative;
+    background: conic-gradient(#1d4ed8 calc(var(--p) * 1%), #f59e0b 0);
+  }
+  .donut-in {
+    position: absolute; inset: 7mm; background: #fff; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .donut-in b { font-size: 15pt; color: #1d4ed8; line-height: 1.1; }
+  .donut-in span { font-size: 7.5pt; color: #94a3b8; }
+  .ratio-legend { font-size: 8.5pt; color: #475569; line-height: 2; }
+  .ratio-legend i { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: 1px;
+    margin-right: 2mm; vertical-align: middle; }
+
+  .summary { margin-top: 7mm; background: #f8fafc; border-left: 3px solid #1d4ed8; padding: 5mm 6mm; font-size: 10pt; color: #334155; }
+  .summary p { margin: 0 0 2mm; }
+
+  /* ---------- 记录 ---------- */
+  .rec { display: flex; gap: 4mm; padding: 3.2mm 0; border-bottom: 1px dashed #e6ecf5; }
+  .rec:last-child { border-bottom: 0; }
+  .rec .d { width: 22mm; flex: none; font-size: 8.5pt; color: #94a3b8; }
+  .rec .c { flex: 1; }
+  .rec .tags { font-size: 9pt; color: #1d4ed8; font-weight: 600; }
+  .rec .tags .warn { color: #d97706; }
+  .rec .txt { font-size: 9pt; color: #475569; margin-top: .6mm; }
+  .rec .fl { font-size: 8.5pt; color: #e05a4b; }
+
+  /* ---------- 照片墙 ---------- */
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .photo { border: 1px solid #eef2f8; border-radius: 3mm; overflow: hidden; background: #fff; }
+  .photo .img { width: 100%; height: 62mm; background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .photo .img img { width: 100%; height: 100%; object-fit: cover; }
+  .photo .cap { padding: 2.5mm 3mm; font-size: 8.5pt; color: #475569; display: flex; justify-content: space-between; gap: 2mm; }
+  .photo .cap .t { color: #94a3b8; flex: none; }
+  .photo .pnote { padding: 3mm 4mm 4mm; border-top: 1px dashed #eef2f8; }
+  .photo .pnote p { margin: 0 0 2mm; font-size: 10pt; color: #334155; line-height: 1.75; }
+  .photo .pnote .m { font-size: 8.5pt; color: #94a3b8; }
+
+  /* ---------- 评语 ---------- */
+  .letters .block { margin-bottom: 8mm; }
+  .letters .who { font-size: 11pt; color: #0f2a5c; font-weight: 700; letter-spacing: 2px; margin-bottom: 2mm; }
+  .letters .body { font-size: 10.5pt; line-height: 2; color: #334155; white-space: pre-wrap; min-height: 26mm; border-bottom: 1px dashed #e2e8f0; padding-bottom: 3mm; }
+  .letters .sign { text-align: right; font-size: 9pt; color: #64748b; margin-top: 2mm; }
+
+  /* ---------- 封底 ---------- */
+  .back { background: linear-gradient(200deg, #0f2a5c 0%, #16336b 60%, #1d4ed8 100%); color: #fff; }
+  .back.bg { background-size: cover; background-position: center; }
+  .back .veil { position: absolute; inset: 0; background: rgba(9,23,53,.72); }
+  .back .inner { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30mm; text-align: center; }
+  .back .motto { font-size: 20pt; letter-spacing: 8px; font-weight: 600; }
+  .back .closing { margin-top: 10mm; font-size: 10pt; line-height: 2; opacity: .82; max-width: 130mm; white-space: pre-wrap; }
+  .back .logo { height: 14mm; margin-top: 18mm; opacity: .9; filter: brightness(0) invert(1); }
+  .back .meta { position: absolute; bottom: 18mm; font-size: 8pt; opacity: .55; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1 封面 ============ -->
+<section class="page cover {% if school.cover_bg %}bg{% endif %}"
+         {% if school.cover_bg %}style="background-image:url('{{ school.cover_bg }}')"{% endif %}>
+  <div class="veil"></div>
+  <div class="inner">
+    {% if school.logo %}<img class="logo" src="{{ school.logo }}" alt="">{% endif %}
+    <div class="school">{{ school.name }}</div>
+    {% if school.motto %}<div class="motto">{{ school.motto }}</div>{% endif %}
+    <div class="spacer"></div>
+    <h1>学生综合素质<br>成长档案</h1>
+    <div class="en">Comprehensive Quality Growth Portfolio</div>
+    <div class="year">{{ semester or period }}</div>
+    <div class="card">
+      <div class="r"><span class="k">姓　　名</span><span class="v">{{ student.name }}</span></div>
+      <div class="r"><span class="k">班　　级</span><span class="v">{{ grade }}{{ class }}</span></div>
+      <div class="r"><span class="k">学　　号</span><span class="v">{{ student.student_no }}</span></div>
+      <div class="r"><span class="k">评价周期</span><span class="v">{{ period }}</span></div>
+    </div>
+    <div class="foot">{{ school.name }} · 生成于 {{ generated_at }}</div>
+  </div>
+</section>
+
+<!-- ============ 2 校长寄语 ============ -->
+<section class="page msg-page {% if school.message_bg %}bg{% endif %}"
+         {% if school.message_bg %}style="background-image:url('{{ school.message_bg }}')"{% endif %}>
+  <div class="veil"></div>
+  <div class="msg-inner">
+    <div class="msg-title">校长寄语</div>
+    <div class="msg-sub">MESSAGE FROM THE PRINCIPAL</div>
+    <div class="msg-body">{{ school.message or '每一个孩子都是一颗独特的种子，愿你在自然的节律里，长成自己的样子。' }}</div>
+    <div class="msg-sign">
+      <div>{{ school.message_sign or school.name }}</div>
+      <div class="date">{{ generated_at[:10] }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 发展概况 ============ -->
+<section class="page">
+  <div class="pad">
+    <div class="sec-head"><span class="idx">01</span><h2>综合素质发展概况</h2><span class="line"></span></div>
+
+    <div class="stu-bar">
+      <div class="avatar">{% if student.avatar %}<img src="{{ student.avatar }}" alt="">{% else %}{{ student.name[0] }}{% endif %}</div>
+      <div style="flex:1">
+        <div class="name">{{ student.name }}</div>
+        <div class="meta">{{ grade }}{{ class }} · 学号 {{ student.student_no }}{% if student.gender %} · {{ student.gender }}{% endif %}</div>
+        <div class="meta">评价周期：{{ period }}</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi warm"><div class="n">{{ stats.total_flowers }}</div><div class="l">累计小红花</div></div>
+      <div class="kpi"><div class="n">{{ stats.total_evaluations }}</div><div class="l">被点评次数</div></div>
+      <div class="kpi"><div class="n">{{ stats.praise_count }}</div><div class="l">表扬行为</div></div>
+      <div class="kpi warn"><div class="n">{{ stats.improve_count }}</div><div class="l">待改进行为</div></div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">五育维度发展水平（按评价行为次数）</div>
+      <div id="radarChart" style="width:100%;height:66mm"></div>
+    </div>
+
+    <div class="chart-box" style="margin-top:5mm">
+      <div class="chart-title">各维度行为分布</div>
+      <div id="l1Chart" style="width:100%;height:42mm"></div>
+    </div>
+
+    <div class="summary">
+      {% for line in summary %}<p>{{ line }}</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 成长轨迹 ============ -->
+<section class="page">
+  <div class="pad">
+    <div class="sec-head"><span class="idx">02</span><h2>成长轨迹</h2><span class="line"></span></div>
+
+    <div class="chart-box">
+      <div class="chart-title">点评次数与红花变化趋势</div>
+      <div id="trendChart" style="width:100%;height:100mm"></div>
+    </div>
+
+    <div style="display:flex;gap:6mm;margin-top:6mm">
+      <div style="flex:1">
+        <div class="chart-title">最常出现的行为</div>
+        <div id="topChart" style="width:100%;height:96mm"></div>
+      </div>
+      <div style="width:64mm">
+        <div class="chart-title">评价类型占比</div>
+        <div class="donut" style="--p:{{ stats.praise_ratio }}">
+          <div class="donut-in"><b>{{ stats.praise_ratio }}%</b><span>表扬占比</span></div>
+        </div>
+        <div class="ratio-legend">
+          <div><i style="background:#1d4ed8"></i>表扬行为 {{ stats.praise_count }} 次</div>
+          <div><i style="background:#f59e0b"></i>待改进行为 {{ stats.improve_count }} 次</div>
+          <div><i style="background:#cbd5e1"></i>记录照片 {{ photo_count }} 张</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary" style="margin-top:8mm">
+      <p>本页数据来自教师日常点评记录，评价周期为 {{ period }}。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 成长瞬间 ============ -->
+{% for page in photo_pages %}
+<section class="page">
+  <div class="pad">
+    <div class="sec-head"><span class="idx">0{{ loop.index + 2 }}</span><h2>成长瞬间</h2><span class="line"></span></div>
+    <div class="photos{% if page|length == 1 %} single{% elif page|length == 2 %} single two{% endif %}">
+      {% for p in page %}
+      <div class="photo">
+        <div class="img">{% if p.uri %}<img src="{{ p.uri }}" alt="">{% endif %}</div>
+        <div class="cap"><span>{{ p.caption }}</span><span class="t">{{ p.date }}</span></div>
+        {% if page|length == 1 and (p.comment or p.teacher or p.names) %}
+        <div class="pnote">
+          {% if p.comment %}<p>{{ p.comment }}</p>{% endif %}
+          <div class="m">{% if p.teacher %}记录人：{{ p.teacher }}{% endif %}{% if p.names %}　观察点：{{ p.names }}{% endif %}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<!-- ============ 6 老师对我说 ============ -->
+<section class="page">
+  <div class="pad">
+    <div class="sec-head"><span class="idx">05</span><h2>老师对我说</h2><span class="line"></span></div>
+
+    <div class="letters">
+      <div class="block">
+        <div class="who">班主任 / 任课教师寄语</div>
+        <div class="body">{{ comment.teacher or '（教师评语待填写）' }}</div>
+        <div class="sign">{% if comment.teacher_name %}{{ comment.teacher_name }} · {% endif %}{{ comment.date or generated_at[:10] }}</div>
+      </div>
+      <div class="block">
+        <div class="who">我对自己说</div>
+        <div class="body">{{ comment.self or '（学生自评待填写）' }}</div>
+      </div>
+      <div class="block">
+        <div class="who">爸爸妈妈对我说</div>
+        <div class="body">{{ comment.parent or '（家长寄语待填写）' }}</div>
+      </div>
+    </div>
+
+    <div class="keywords">
+      <div class="kw-title">本学期成长关键词</div>
+      <div class="kw-list">
+        {% for k in keywords %}<span>{{ k }}</span>{% endfor %}
+        {% if not keywords %}<span>暂无记录</span>{% endif %}
+      </div>
+    </div>
+
+    <div style="position:absolute;left:18mm;right:18mm;bottom:20mm;border-top:1px dashed #e2e8f0;padding-top:4mm;font-size:8.5pt;color:#94a3b8">
+      本档案由 {{ school.name }} 综合素质评价系统生成，数据来源于教师日常观察与点评记录。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 封底 ============ -->
+<section class="page back {% if school.back_cover_bg %}bg{% endif %}"
+         {% if school.back_cover_bg %}style="background-image:url('{{ school.back_cover_bg }}')"{% endif %}>
+  <div class="veil"></div>
+  <div class="inner">
+    {% if school.logo %}<img class="logo" src="{{ school.logo }}" alt="">{% endif %}
+    <div class="motto" style="margin-top:8mm">{{ school.motto or '走自然生长教育之路' }}</div>
+    <div class="closing">{{ school.closing or '愿每一个孩子，都能被看见、被理解、被成全。' }}</div>
+    <div class="meta">{{ school.name }} · {{ generated_at[:4] }}</div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var CHARTS = {{ charts|tojson }};
+  var PALETTE = ['#1d4ed8', '#0ea5e9', '#14b8a6', '#f59e0b', '#ef4444', '#8b5cf6'];
+
+  function ready() {
+    try {
+      var radarEl = document.getElementById('radarChart');
+      var _rmax = Math.max(Math.max.apply(null, CHARTS.radar.values), 1) * 1.2;
+      if (radarEl && CHARTS.radar.labels.length >= 3) {
+        var r = echarts.init(radarEl);
+        r.setOption({ animation: false,
+          tooltip: {},
+          radar: {
+            radius: '68%',
+            indicator: CHARTS.radar.labels.map(function (n) {
+              return { name: n, max: _rmax };
+            }),
+            axisName: { color: '#475569', fontSize: 10 },
+            splitLine: { lineStyle: { color: '#e2e8f0' } },
+            splitArea: { areaStyle: { color: ['#fff', '#f8fafc'] } },
+            axisLine: { lineStyle: { color: '#e2e8f0' } }
+          },
+          series: [{
+            type: 'radar',
+            symbolSize: 5,
+            lineStyle: { color: '#1d4ed8', width: 2 },
+            itemStyle: { color: '#1d4ed8' },
+            areaStyle: { color: 'rgba(29,78,216,.18)' },
+            data: [{ value: CHARTS.radar.values, name: '评价行为次数' }]
+          }]
+        });
+      } else if (radarEl) {
+        var rb = echarts.init(radarEl);
+        rb.setOption({ animation: false,
+          grid: { left: 20, right: 20, top: 20, bottom: 20, containLabel: true },
+          xAxis: { type: 'category', data: CHARTS.radar.labels.length ? CHARTS.radar.labels : ['暂无数据'] },
+          yAxis: { type: 'value' },
+          series: [{ type: 'bar', data: CHARTS.radar.values.length ? CHARTS.radar.values : [0], barWidth: 24, itemStyle: { color: '#1d4ed8', borderRadius: [6, 6, 0, 0] } }]
+        });
+      }
+
+      var l1El = document.getElementById('l1Chart');
+      if (l1El) {
+        var l1 = echarts.init(l1El);
+        l1.setOption({ animation: false,
+          grid: { left: 10, right: 30, top: 10, bottom: 10, containLabel: true },
+          tooltip: { trigger: 'axis' },
+          xAxis: { type: 'value', splitLine: { lineStyle: { color: '#eef2f8' } }, axisLabel: { color: '#94a3b8' } },
+          yAxis: { type: 'category', data: CHARTS.l1.labels, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#475569' } },
+          series: [{ type: 'bar', data: CHARTS.l1.values, barWidth: 12, itemStyle: { color: '#0ea5e9', borderRadius: [0, 6, 6, 0] } }]
+        });
+      }
+
+      var trendEl = document.getElementById('trendChart');
+      if (trendEl) {
+        var tr = echarts.init(trendEl);
+        tr.setOption({ animation: false,
+          grid: { left: 10, right: 22, top: 30, bottom: 10, containLabel: true },
+          tooltip: { trigger: 'axis' },
+          legend: { data: ['点评次数', '小红花'], right: 0, top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 9, color: '#64748b' } },
+          xAxis: { type: 'category', data: CHARTS.trend.labels, boundaryGap: false, axisLine: { lineStyle: { color: '#e2e8f0' } }, axisLabel: { color: '#94a3b8', fontSize: 9, interval: 'auto', hideOverlap: true, margin: 8 } },
+          yAxis: [
+            { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#eef2f8' } }, axisLabel: { color: '#60a5fa', fontSize: 9 } },
+            { type: 'value', minInterval: 1, splitLine: { show: false }, axisLabel: { color: '#f87171', fontSize: 9 } }
+          ],
+          series: [
+            { name: '点评次数', type: 'line', yAxisIndex: 0, smooth: true, symbolSize: 5, data: CHARTS.trend.counts, itemStyle: { color: '#1d4ed8' }, areaStyle: { color: 'rgba(29,78,216,.12)' } },
+            { name: '小红花', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 5, data: CHARTS.trend.flowers, itemStyle: { color: '#ef4444' }, lineStyle: { width: 1.6 } }
+          ]
+        });
+      }
+
+      var topEl = document.getElementById('topChart');
+      if (topEl && CHARTS.top) {
+        var tp = echarts.init(topEl);
+        tp.setOption({ animation: false,
+          grid: { left: 10, right: 30, top: 10, bottom: 10, containLabel: true },
+          tooltip: { trigger: 'axis' },
+          xAxis: { type: 'value', splitLine: { lineStyle: { color: '#eef2f8' } }, axisLabel: { color: '#94a3b8' } },
+          yAxis: { type: 'category', data: CHARTS.top.labels, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#475569', fontSize: 9 } },
+          series: [{ type: 'bar', data: CHARTS.top.values, barWidth: 11, itemStyle: { color: '#14b8a6', borderRadius: [0, 6, 6, 0] } }]
+        });
+      }
+
+    } catch (e) {
+      console.warn('chart error', e);
+    }
+    setTimeout(function () { window.__chartsReady = true; }, 350);
+  }
+
+  if (document.readyState === 'complete') { ready(); }
+  else { window.addEventListener('load', ready); }
+})();
+</script>
+</body>
+</html>

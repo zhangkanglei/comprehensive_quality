@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}数据统计{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div class="page-tabs">
+    <a class="{{ 'active' if period == 'week' }}" href="/statistics?period=week">本周</a>
+    <a class="{{ 'active' if period == 'month' }}" href="/statistics?period=month">本月</a>
+    <a class="{{ 'active' if period == 'semester' }}" href="/statistics?period=semester">本学期</a>
+  </div>
+  <form class="d-flex gap-2 align-items-center" method="get" action="/statistics">
+    <input type="hidden" name="period" value="custom">
+    <input type="date" class="form-control form-control-sm" name="start" value="{{ start }}" style="width:140px">
+    <input type="date" class="form-control form-control-sm" name="end" value="{{ end }}" style="width:140px">
+    <button class="btn btn-light btn-sm">自定义区间</button>
+    <span class="muted fs-12">{{ period_label }}</span>
+  </form>
+</div>
+
+<div class="stat-grid mb-3">
+  <div class="stat"><div class="label">学生总数</div><div class="value">{{ data.student_count }}<small>人</small></div><div class="hint">{{ semester.name if semester else '未设置学期' }}</div></div>
+  <div class="stat"><div class="label">点评总次数</div><div class="value">{{ data.evaluation_count }}<small>次</small></div><div class="hint">人均 {{ ((data.evaluation_count / data.student_count)|round(1)) if data.student_count else 0 }} 次</div></div>
+  <div class="stat"><div class="label">小红花总数</div><div class="value" style="color:#ef4444">{{ data.flowers }}<small>朵</small></div><div class="hint">人均 {{ ((data.flowers / data.student_count)|round(1)) if data.student_count else 0 }} 朵</div></div>
+  <div class="stat"><div class="label">行为记录</div><div class="value">{{ data.praise_count + data.improve_count }}<small>条</small></div><div class="hint">表扬 {{ data.praise_count }} · 待改进 {{ data.improve_count }}</div></div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card-cq">
+    <div class="card-head"><h3>点评趋势</h3><span class="muted fs-12">{{ period_label }}</span></div>
+    <div class="card-body"><div id="trendChart" class="chart"></div></div>
+  </div>
+  <div class="card-cq">
+    <div class="card-head"><h3>一级指标分布</h3></div>
+    <div class="card-body"><div id="dimChart" class="chart"></div></div>
+  </div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card-cq">
+    <div class="card-head"><h3>年级汇总</h3></div>
+    <div class="card-body tight">
+      <table class="table table-hover">
+        <thead><tr><th>年级</th><th>学生数</th><th>点评次数</th><th>小红花</th><th>人均红花</th></tr></thead>
+        <tbody>
+        {% for g in grades %}
+        <tr>
+          <td>{{ g.name }}</td><td>{{ g.students }}</td><td>{{ g.evaluations }}</td>
+          <td class="flower">{{ g.flowers }}</td>
+          <td class="muted">{{ ((g.flowers / g.students)|round(1)) if g.students else 0 }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty">暂无数据</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-cq">
+    <div class="card-head"><h3>教师点评排行</h3></div>
+    <div class="card-body tight">
+      <table class="table table-hover">
+        <thead><tr><th style="width:56px">名次</th><th>教师</th><th>点评次数</th><th>小红花</th></tr></thead>
+        <tbody>
+        {% for t in ranking %}
+        <tr>
+          <td>{% if loop.index <= 3 %}<span class="badge-soft" style="background:#fef3c7;color:#b45309">{{ loop.index }}</span>{% else %}<span class="muted">{{ loop.index }}</span>{% endif %}</td>
+          <td>{{ t.name }}</td><td>{{ t.count }}</td><td class="flower">{{ t.flowers }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4"><div class="empty">暂无数据</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card-cq">
+  <div class="card-head"><h3>班级对比</h3><span class="muted fs-12">按小红花排序</span></div>
+  <div class="card-body tight">
+    <table class="table table-hover">
+      <thead><tr><th style="width:64px">排名</th><th>班级</th><th>学生数</th><th>点评次数</th><th>小红花</th><th style="width:220px">红花占比</th><th style="width:100px">人均</th></tr></thead>
+      <tbody>
+      {% set maxf = (class_rows|map(attribute='flowers')|max) if class_rows else 1 %}
+      {% for c in class_rows %}
+      <tr>
+        <td>{% if loop.index <= 3 %}<span class="badge-soft" style="background:#fef3c7;color:#b45309">{{ loop.index }}</span>{% else %}<span class="muted">{{ loop.index }}</span>{% endif %}</td>
+        <td><b>{{ c.name }}</b> <span class="muted fs-12">{{ c.grade }}</span></td>
+        <td>{{ c.students }}</td><td>{{ c.evaluations }}</td><td class="flower">{{ c.flowers }}</td>
+        <td><div class="progress" style="height:6px;background:#f1f5f9"><div class="progress-bar" style="width:{{ (c.flowers * 100 / maxf) if maxf else 0 }}%;background:#f87171"></div></div></td>
+        <td class="muted">{{ ((c.flowers / c.students)|round(1)) if c.students else 0 }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7"><div class="empty">暂无数据</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var trend = {{ data.trend|tojson }};
+cqChart('trendChart', {
+  grid: { left: 12, right: 18, top: 40, bottom: 8, containLabel: true },
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['点评次数','小红花'], right: 0, top: 0, itemWidth: 10, itemHeight: 10 },
+  xAxis: { type: 'category', data: trend.map(function(x){return x.label.slice(5)}), axisLabel:{color:'#94a3b8'} },
+  yAxis: [
+    { type: 'value', name: '次数', nameTextStyle:{color:'#94a3b8',fontSize:11}, splitLine:{lineStyle:{color:'#f1f5f9'}}, axisLabel:{color:'#94a3b8'} },
+    { type: 'value', name: '红花', nameTextStyle:{color:'#f87171',fontSize:11}, splitLine:{show:false}, axisLabel:{color:'#fca5a5'} }
+  ],
+  series: [
+    { name:'点评次数', type:'line', smooth:true, symbolSize:5, data: trend.map(function(x){return x.count}), areaStyle:{color:'rgba(37,99,235,.1)'} },
+    { name:'小红花', type:'bar', yAxisIndex:1, barWidth:9, itemStyle:{color:'#fca5a5',borderRadius:[3,3,0,0]}, data: trend.map(function(x){return x.flowers}) }
+  ]
+});
+var l1 = {{ data.by_l1|tojson }};
+cqChart('dimChart', {
+  tooltip: { trigger: 'item' },
+  legend: { orient: 'vertical', right: 0, top: 'middle', itemWidth: 9, itemHeight: 9, textStyle:{fontSize:11} },
+  series: [{ type:'pie', radius:['46%','70%'], center:['38%','52%'], itemStyle:{borderColor:'#fff',borderWidth:2},
+             label:{show:false}, labelLine:{show:false},
+             data: l1.map(function(x){return {name:x.name, value:x.count}}) }]
+});
+</script>
+{% endblock %}

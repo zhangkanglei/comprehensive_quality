@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}登录{% endblock %}
+{% block guest %}
+<div class="login-wrap">
+  <div class="login-art">
+    <div class="tagline">AIRD SCHOOL · 综合素质评价</div>
+    <div>
+      <h1>让每一次成长<br>都被看见</h1>
+      <p>以三级指标体系记录学生日常行为，用数据还原成长轨迹，一键生成可打印的成长档案。</p>
+    </div>
+    <div class="small" style="color:#93c5fd">艾瑞德学校 · 学生综合素质评价系统</div>
+  </div>
+  <div class="login-form">
+    <div class="login-box">
+      <h2>登录</h2>
+      <div class="sub">请使用学校分配的教师账号登录</div>
+      <form method="post" action="/login" data-once>
+        <div class="mb-3">
+          <label class="form-label">账号</label>
+          <input class="form-control" name="username" autocomplete="username" autofocus required placeholder="请输入账号">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">密码</label>
+          <input type="password" class="form-control" name="password" autocomplete="current-password" required placeholder="请输入密码">
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit">登 录</button>
+      </form>
+      <p class="text-muted fs-12 mt-3 mb-0">忘记密码请联系学校管理员重置。</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

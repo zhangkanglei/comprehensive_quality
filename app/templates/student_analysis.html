@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name }} · 成长分析{% endblock %}
+{% block crumbs %}<div class="crumbs">{{ grade.name if grade }} {{ cls.name if cls }} · {{ period_label }}</div>{% endblock %}
+{% block content %}
+<div class="card-cq mb-3">
+  <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+    <div class="avatar" style="width:64px;height:64px;font-size:24px;border-radius:18px">
+      {% if s.avatar_path %}<img src="/media/{{ s.avatar_path }}" alt="">{% else %}{{ s.name[0] }}{% endif %}
+    </div>
+    <div class="flex-grow-1">
+      <h3 style="font-size:19px;margin:0">{{ s.name }}
+        <span class="muted fs-13" style="font-weight:400">· {{ s.student_no }}</span>
+      </h3>
+      <div class="muted fs-13 mt-1">{{ grade.name if grade }} {{ cls.name if cls }} · {{ s.gender or '' }}{% if s.enroll_date %} · 入学 {{ s.enroll_date|d }}{% endif %}</div>
+    </div>
+    <div class="d-flex gap-4 text-center">
+      <div><div class="muted fs-12">小红花</div><div style="font-size:22px;font-weight:700;color:#ef4444">{{ data.flowers }}</div></div>
+      <div><div class="muted fs-12">被点评</div><div style="font-size:22px;font-weight:700">{{ data.evaluation_count }}</div></div>
+      <div><div class="muted fs-12">照片</div><div style="font-size:22px;font-weight:700">{{ data.photo_count }}</div></div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-light" href="/analysis?class_id={{ s.class_id }}">返回班级</a>
+      <a class="btn btn-primary" href="/archives/preview/{{ s.id }}" target="_blank">预览成长档案</a>
+    </div>
+  </div>
+</div>
+
+<form class="d-flex gap-2 align-items-center mb-3" method="get" action="/analysis/student/{{ s.id }}">
+  <span class="muted fs-12">统计周期</span>
+  <select class="form-select form-select-sm" name="period" style="width:130px" onchange="this.form.submit()">
+    <option value="week" {{ 'selected' if period == 'week' }}>本周</option>
+    <option value="month" {{ 'selected' if period == 'month' }}>本月</option>
+    <option value="semester" {{ 'selected' if period == 'semester' }}>本学期</option>
+    <option value="custom" {{ 'selected' if period == 'custom' }}>自定义</option>
+  </select>
+  {% if period == 'custom' %}
+  <input type="date" class="form-control form-control-sm" name="start" value="{{ start }}" style="width:140px">
+  <input type="date" class="form-control form-control-sm" name="end" value="{{ end }}" style="width:140px">
+  <button class="btn btn-light btn-sm">应用</button>
+  {% endif %}
+  <span class="muted fs-12">{{ period_label }}</span>
+</form>
+
+<div class="grid-2 mb-3">
+  <div class="card-cq">
+    <div class="card-head"><h3>综合素质维度</h3><span class="muted fs-12">行为次数分布</span></div>
+    <div class="card-body"><div id="radarChart" class="chart"></div></div>
+  </div>
+  <div class="card-cq">
+    <div class="card-head"><h3>成长趋势</h3><span class="muted fs-12">按{{ data.trend_unit }}统计</span></div>
+    <div class="card-body"><div id="trendChart" class="chart"></div></div>
+  </div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card-cq">
+    <div class="card-head"><h3>表扬与待改进</h3></div>
+    <div class="card-body">
+      <div class="d-flex align-items-center gap-4">
+        <div id="ratioChart" style="width:170px;height:170px"></div>
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between mb-2"><span>值得表扬</span><b class="text-success">{{ data.praise_count }} 次 · {{ data.praise_ratio }}%</b></div>
+          <div class="d-flex justify-content-between mb-2"><span>待改进</span><b style="color:#ea580c">{{ data.improve_count }} 次 · {{ data.improve_ratio }}%</b></div>
+          <hr class="hr-soft">
+          <div class="fs-12 muted">年级人均红花 {{ data.grade_avg.flowers }} 朵，该生
+            {% if data.flowers >= data.grade_avg.flowers %}<b class="text-success">高于</b>{% else %}<b style="color:#ea580c">低于</b>{% endif %}
+            年级平均水平
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-cq">
+    <div class="card-head"><h3>高频行为 TOP 5</h3></div>
+    <div class="card-body">
+      {% for x in data.top_l3 %}
+      <div class="d-flex justify-content-between align-items-center py-2" style="border-bottom:1px solid #f1f5f9">
+        <div>
+          <span class="badge-soft {{ 'badge-improve' if x.type == 'improve' else 'badge-praise' }}">{{ x.type == 'improve' and '待改进' or '表扬' }}</span>
+          <b class="ms-1 fs-13">{{ x.name }}</b>
+          <div class="muted fs-12 mt-1">{{ x.count }} 次记录 · {{ x.flowers }} 朵红花</div>
+        </div>
+        <span class="flower">{{ x.flowers }}</span>
+      </div>
+      {% else %}
+      <div class="empty">暂无行为数据</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card-cq">
+  <div class="card-head"><h3>点评记录</h3><span class="muted fs-12">最近 30 条</span></div>
+  <div class="card-body">
+    <div class="timeline">
+      {% for ev, tname in records %}
+      <div class="tl-item {{ ev.eval_type }}">
+        <div class="t">{{ ev.evaluated_at|dt }} · {{ tname }}{% if ev.flowers %} · <span class="flower">+{{ ev.flowers }}</span>{% endif %}</div>
+        <div class="m">
+          {% for it in items_map.get(ev.id, []) %}
+          <span class="badge-soft {{ 'badge-improve' if it.eval_type == 'improve' else 'badge-praise' }}">{{ it.l3_name }}</span>
+          {% endfor %}
+        </div>
+        {% if ev.comment %}<div class="c">{{ ev.comment }}</div>{% endif %}
+      </div>
+      {% else %}
+      <div class="empty"><span class="big">✎</span>该周期内还没有点评记录</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var l1 = {{ data.by_l1|tojson }};
+if (l1.length) {
+  cqChart('radarChart', {
+    tooltip: {},
+    radar: {
+      indicator: l1.map(function(x){return {name:x.name, max: Math.max.apply(null, l1.map(function(y){return y.count})) * 1.25 || 5}}),
+      radius: '62%', splitNumber: 4,
+      axisName: { color: '#475569', fontSize: 11 },
+      splitLine: { lineStyle: { color: '#eef2f7' } },
+      splitArea: { areaStyle: { color: ['#fff', '#fafcff'] } },
+      axisLine: { lineStyle: { color: '#eef2f7' } }
+    },
+    series: [{ type: 'radar', data: [{ value: l1.map(function(x){return x.count}), name: '行为次数' }],
+               areaStyle: { color: 'rgba(37,99,235,.18)' }, lineStyle: { width: 2 }, symbolSize: 5 }]
+  });
+} else {
+  document.getElementById('radarChart').innerHTML = '<div class="empty">暂无维度数据</div>';
+}
+var trend = {{ data.trend|tojson }};
+cqChart('trendChart', {
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['点评次数','小红花'], right: 0, top: 0, itemWidth: 10, itemHeight: 10 },
+  xAxis: { type: 'category', data: trend.map(function(x){return x.label}), axisLabel:{color:'#94a3b8'} },
+  yAxis: { type: 'value', splitLine:{lineStyle:{color:'#f1f5f9'}}, axisLabel:{color:'#94a3b8'} },
+  series: [
+    { name:'点评次数', type:'line', smooth:true, symbolSize:5, data: trend.map(function(x){return x.count}), areaStyle:{color:'rgba(37,99,235,.1)'} },
+    { name:'小红花', type:'bar', barWidth:9, itemStyle:{color:'#fca5a5',borderRadius:[3,3,0,0]}, data: trend.map(function(x){return x.flowers}) }
+  ]
+});
+cqChart('ratioChart', {
+  tooltip: { trigger: 'item' },
+  series: [{
+    type: 'pie', radius: ['62%','86%'], label: { show: false }, labelLine: { show: false },
+    itemStyle: { borderColor: '#fff', borderWidth: 3 },
+    data: [
+      { value: {{ data.praise_count }}, name: '值得表扬', itemStyle: { color: '#10b981' } },
+      { value: {{ data.improve_count }}, name: '待改进', itemStyle: { color: '#f97316' } }
+    ]
+  }]
+});
+</script>
+{% endblock %}

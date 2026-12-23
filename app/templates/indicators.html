@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}评价指标{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>评价指标</h1>
+    <p class="page-sub">三级指标体系：一级为发展维度，二级为具体素养，三级为可点击的行为标签。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#tplModal" onclick="fillTpl()">+ 新建模板</button>
+    <a class="btn btn-light" href="/indicators/template.xlsx">下载导入模板</a>
+    {% if current %}
+    <a class="btn btn-light" href="/indicators/export?template_id={{ current.id }}">导出模板</a>
+    <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#importModal">导入指标</button>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#applyModal">应用范围</button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="card">
+      <div class="card-header"><span class="card-title">指标模板</span></div>
+      <div class="list-group list-group-flush">
+        {% for t in templates %}
+        <a class="list-group-item list-group-item-action {% if current and current.id == t.id %}active{% endif %}"
+           href="/indicators?template_id={{ t.id }}">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-600">{{ t.name }}</span>
+            {% if t.status != 1 %}<span class="badge badge-soft-secondary">停用</span>{% endif %}
+          </div>
+          <div class="fs-12 opacity-75">
+            {{ '全校通用' if t.scope == 'school' else ('年级模板' if t.scope == 'grade' else '班级模板') }}
+            {% if t.is_default %} · 默认{% endif %}
+          </div>
+        </a>
+        {% else %}
+        <div class="empty">暂无模板</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% if current %}
+    <div class="card mt-3">
+      <div class="card-body">
+        <div class="fs-13 text-muted mb-2">当前模板</div>
+        <div class="fw-600 mb-2">{{ current.name }}</div>
+        <div class="fs-12 text-muted mb-3">{{ current.remark or '暂无说明' }}</div>
+        <div class="mb-2 fs-13">
+          <span class="text-muted">应用范围：</span>
+          {% if used.get('school') %}<span class="tag">全校</span>{% endif %}
+          {% for gid in used.get('grade', []) %}<span class="tag">年级 {{ gid }}</span>{% endfor %}
+          {% for cid in used.get('class', []) %}<span class="tag">班级 {{ cid }}</span>{% endfor %}
+          {% if not used %}<span class="text-muted">未应用</span>{% endif %}
+        </div>
+        <form method="post" action="/indicators/template/{{ current.id }}/toggle" class="d-inline">
+          <button class="btn btn-sm btn-light">{{ '停用模板' if current.status == 1 else '启用模板' }}</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-9">
+    {% if current %}
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">{{ current.name }}</span>
+        {% if can_edit %}
+        <button class="btn btn-sm btn-primary" onclick="openInd(null, 'create', 1, 0)">+ 一级维度</button>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% for l1 in tree %}
+        <div class="ind-l1">
+          <div class="ind-row">
+            <div class="ind-title">{{ l1.name }}</div>
+            <div class="ind-actions">
+              {% if can_edit %}
+              <button class="btn btn-xs btn-light" onclick="openInd({{ l1.id }}, 'create', 2, {{ l1.id }})">+ 二级</button>
+              <button class="btn btn-xs btn-light" onclick='openInd({{ l1.id }}, "edit", 1, 0, {{ l1.name|tojson }}, "", 0, "", 0)'>编辑</button>
+              <form method="post" action="/indicators/{{ l1.id }}/toggle" class="d-inline"><button class="btn btn-xs btn-light">{{ '停用' if l1.status == 1 else '启用' }}</button></form>
+              <form method="post" action="/indicators/{{ l1.id }}/delete" class="d-inline" data-confirm="删除一级指标「{{ l1.name }}」及其下属内容？"><button class="btn btn-xs btn-outline-danger">删除</button></form>
+              {% endif %}
+            </div>
+          </div>
+          {% for l2 in l1.children %}
+          <div class="ind-l2">
+            <div class="ind-row">
+              <div class="ind-title">{{ l2.name }}</div>
+              <div class="ind-actions">
+                {% if can_edit %}
+                <button class="btn btn-xs btn-light" onclick="openInd(null, 'create', 3, {{ l2.id }})">+ 三级</button>
+                <button class="btn btn-xs btn-light" onclick='openInd({{ l2.id }}, "edit", 2, {{ l1.id }}, {{ l2.name|tojson }}, "", 0, "", 0)'>编辑</button>
+                <form method="post" action="/indicators/{{ l2.id }}/toggle" class="d-inline"><button class="btn btn-xs btn-light">{{ '停用' if l2.status == 1 else '启用' }}</button></form>
+                <form method="post" action="/indicators/{{ l2.id }}/delete" class="d-inline" data-confirm="删除二级指标「{{ l2.name }}」？"><button class="btn btn-xs btn-outline-danger">删除</button></form>
+                {% endif %}
+              </div>
+            </div>
+            <div class="ind-l3-wrap">
+              {% for l3 in l2.children %}
+              <div class="ind-chip {% if l3.eval_type == 'improve' %}warn{% endif %} {% if l3.status != 1 %}off{% endif %}">
+                <span>{{ l3.name }}</span>
+                <span class="fs-11 opacity-75">+{{ l3.default_flowers }}</span>
+                {% if can_edit %}
+                <span class="chip-ops">
+                  <button onclick='openInd({{ l3.id }}, "edit", 3, {{ l2.id }}, {{ l3.name|tojson }}, {{ l3.eval_type|tojson }}, {{ l3.default_flowers }}, {{ (l3.description or "")|tojson }}, {{ l3.sort_order }})'>改</button>
+                  <form method="post" action="/indicators/{{ l3.id }}/toggle" class="d-inline"><button>{% if l3.status == 1 %}停{% else %}启{% endif %}</button></form>
+                  <form method="post" action="/indicators/{{ l3.id }}/delete" class="d-inline" data-confirm="删除行为指标「{{ l3.name }}」？"><button>删</button></form>
+                </span>
+                {% endif %}
+              </div>
+              {% else %}
+              <span class="text-muted fs-13">暂无三级指标</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">该模板还没有指标，先添加一级维度。</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="card"><div class="empty">请先在左侧选择一个指标模板。</div></div>
+    {% endif %}
+  </div>
+</div>
+
+{% if current and can_edit %}
+<div class="modal fade" id="indModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="indForm" action="/indicators/create">
+      <div class="modal-header"><h5 class="modal-title" id="indTitle">新增指标</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" name="template_id" value="{{ current.id }}">
+        <input type="hidden" name="parent_id" id="indParent" value="">
+        <input type="hidden" name="level" id="indLevel" value="1">
+        <div class="mb-3"><label class="form-label">指标名称 <span class="req">*</span></label>
+          <input class="form-control" name="name" id="indName" required></div>
+        <div class="row g-3" id="l3Fields">
+          <div class="col-6"><label class="form-label">评价类型</label>
+            <select class="form-select" name="eval_type" id="indType">
+              <option value="praise">表扬（加红花）</option>
+              <option value="improve">待改进（提醒）</option>
+            </select></div>
+          <div class="col-6"><label class="form-label">默认红花</label>
+            <input class="form-control" type="number" name="default_flowers" id="indFlowers" value="1" min="0" max="10"></div>
+        </div>
+        <div class="mt-3"><label class="form-label">说明</label>
+          <textarea class="form-control" name="description" id="indDesc" rows="2"></textarea></div>
+        <div class="mt-3"><label class="form-label">排序</label>
+          <input class="form-control" type="number" name="sort_order" id="indSort" value="0"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="applyModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="/indicators/template/{{ current.id }}/apply">
+      <div class="modal-header"><h5 class="modal-title">应用范围 · {{ current.name }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-check"><input class="form-check-input" type="radio" name="target_type" value="school" checked onchange="toggleApply()"> 全校使用</label>
+          <label class="form-check"><input class="form-check-input" type="radio" name="target_type" value="grade" onchange="toggleApply()"> 指定年级</label>
+          <label class="form-check"><input class="form-check-input" type="radio" name="target_type" value="class" onchange="toggleApply()"> 指定班级</label>
+        </div>
+        <div id="applyGrade" class="check-grid mb-3" style="display:none">
+          {% for g in grades %}<label class="check-item"><input type="checkbox" name="grade_ids" value="{{ g.id }}" {% if g.id in used.get('grade', []) %}checked{% endif %}> {{ g.name }}</label>{% endfor %}
+        </div>
+        <div id="applyClass" class="check-grid" style="display:none">
+          {% for c, gname in classes %}<label class="check-item"><input type="checkbox" name="class_ids" value="{{ c.id }}" {% if c.id in used.get('class', []) %}checked{% endif %}> {{ gname }}{{ c.name }}</label>{% endfor %}
+        </div>
+        <p class="text-muted fs-12 mt-3 mb-0">班级优先使用班级模板，其次年级模板，最后全校模板。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">保存应用范围</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="/indicators/import" enctype="multipart/form-data">
+      <div class="modal-header"><h5 class="modal-title">导入指标到「{{ current.name }}」</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" name="template_id" value="{{ current.id }}">
+        <p class="text-muted fs-13">按模板列填写：一级、二级、三级、评价类型（表扬/待改进）、红花、说明。</p>
+        <input class="form-control" type="file" name="file" accept=".xlsx" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">开始导入</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function toggleApply() {
+  const v = document.querySelector('#applyModal input[name="target_type"]:checked').value;
+  document.getElementById('applyGrade').style.display = v === 'grade' ? '' : 'none';
+  document.getElementById('applyClass').style.display = v === 'class' ? '' : 'none';
+}
+function openInd(id, mode, level, parentId, name, type, flowers, desc, sort) {
+  const f = document.getElementById('indForm');
+  document.getElementById('indTitle').textContent = (mode === 'edit' ? '编辑' : '新增') +
+    (level === 1 ? '一级维度' : level === 2 ? '二级指标' : '行为指标');
+  f.action = mode === 'edit' ? `/indicators/${id}/edit` : '/indicators/create';
+  document.getElementById('indLevel').value = level;
+  document.getElementById('indParent').value = parentId || '';
+  document.getElementById('indName').value = name || '';
+  document.getElementById('indType').value = type || 'praise';
+  document.getElementById('indFlowers').value = flowers === undefined ? 1 : flowers;
+  document.getElementById('indDesc').value = desc || '';
+  document.getElementById('indSort').value = sort || 0;
+  document.getElementById('l3Fields').style.display = level === 3 ? '' : 'none';
+  new bootstrap.Modal(document.getElementById('indModal')).show();
+}
+</script>
+{% endif %}
+
+<div class="modal fade" id="tplModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="/indicators/template/create">
+      <div class="modal-header"><h5 class="modal-title">新建指标模板</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">模板名称 <span class="req">*</span></label>
+          <input class="form-control" name="name" required placeholder="如：艾瑞德学校综合素质评价指标"></div>
+        <div class="mb-3"><label class="form-label">模板范围</label>
+          <select class="form-select" name="scope">
+            <option value="school">全校通用</option>
+            <option value="grade">年级专用</option>
+            <option value="class">班级专用</option>
+          </select></div>
+        <div class="mb-3"><label class="form-label">说明</label>
+          <textarea class="form-control" name="remark" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary">创建</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
