@@ -247,7 +247,7 @@ def main(force: bool = False) -> None:
             db.flush()
 
         # 年级管理员
-        ga = ensure_user("grade1", "李思远", "grade_admin", "Grade@2026", "一年级组")
+        ga = ensure_user("grade1", "李思源", "grade_admin", "Grade@2026", "一年级组")
         if not db.scalars(select(UserGrade).where(UserGrade.user_id == ga.id)).first():
             db.add(UserGrade(user_id=ga.id, grade_id=grades["一年级"].id))
 

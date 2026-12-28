@@ -20,7 +20,9 @@ class Settings:
     app_name: str = _get("APP_NAME", "综合素质评价系统")
     env: str = _get("APP_ENV", "dev")
     secret_key: str = _get("SECRET_KEY", "dev-only-insecure-key-change-me")
-    session_max_age: int = int(_get("SESSION_MAX_AGE", "28800") or 28800)
+    # 登录态默认 10 年有效（315360000 秒）：不主动退出就一直保持登录，
+    # 每次访问都会刷新 cookie 有效期，关闭浏览器、多设备同时登录均不受影响。
+    session_max_age: int = int(_get("SESSION_MAX_AGE", "315360000") or 315360000)
     base_url: str = _get("BASE_URL", "http://127.0.0.1:8000")
 
     mysql_host: str = _get("MYSQL_HOST", "127.0.0.1")

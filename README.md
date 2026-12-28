@@ -105,7 +105,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 | `APP_NAME` | 系统名称，显示在侧边栏与 PDF |
 | `APP_ENV` | `production` / `development` |
 | `SECRET_KEY` | 会话签名密钥，生产环境务必改为随机长串 |
-| `SESSION_MAX_AGE` | 会话有效期（秒），默认 8 小时 |
+| `SESSION_MAX_AGE` | 登录态有效期（秒），默认 315360000（10 年）。不主动退出就一直保持登录，每次访问自动续期，支持多端同时登录 |
 | `UPLOAD_DIR` | 上传目录，默认 `app/uploads` |
 | `MAX_UPLOAD_MB` | 单张图片上限，默认 8MB |
 | `BASE_URL` | 对外访问地址，用于生成绝对链接 |
