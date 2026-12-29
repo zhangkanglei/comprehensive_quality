@@ -332,6 +332,7 @@
       const photos = vue.ref([]);
       const submitting = vue.ref(false);
       const loaded = vue.ref(false);
+      const booted = vue.ref(false);
       const canSubmit = vue.computed(() => {
         return selectedStudentIds.value.length > 0 && selectedIndicatorIds.value.length > 0 && !submitting.value;
       });
@@ -362,8 +363,6 @@
           return;
         }
         const cid = classes.value[classIndex.value].id;
-        students.value = [];
-        selectedStudentIds.value = [];
         get("/api/v1/classes/" + cid + "/students", {}).then((data) => {
           students.value = data;
           loaded.value = true;
@@ -376,8 +375,6 @@
           return;
         }
         const cid = classes.value[classIndex.value].id;
-        tree.value = [];
-        selectedIndicatorIds.value = [];
         get("/api/v1/classes/" + cid + "/indicators", {}).then((data) => {
           templateName.value = data.template == null ? "" : data.template;
           tree.value = data.tree;
@@ -390,6 +387,8 @@
           return;
         }
         classIndex.value = i;
+        selectedStudentIds.value = [];
+        selectedIndicatorIds.value = [];
         loadStudents();
         loadIndicators();
       }
@@ -405,13 +404,22 @@
           }
         });
       }
-      function uploadOne(localPath) {
-        uni.showLoading({ title: "上传中" });
-        uploadPhoto(localPath).then((data) => {
+      let uploadingCount = 0;
+      function endUpload() {
+        uploadingCount = uploadingCount - 1;
+        if (uploadingCount <= 0) {
+          uploadingCount = 0;
           uni.hideLoading();
+        }
+      }
+      function uploadOne(localPath) {
+        uploadingCount = uploadingCount + 1;
+        uni.showLoading({ title: "上传中 " + uploadingCount });
+        uploadPhoto(localPath).then((data) => {
+          endUpload();
           photos.value.push({ path: data.path, thumb: data.thumb, url: data.url });
         }).catch((err) => {
-          uni.hideLoading();
+          endUpload();
           uni.showToast({ title: err.message, icon: "none" });
         });
       }
@@ -454,8 +462,18 @@
         }
         get("/api/v1/classes", {}).then((data) => {
           const list = data;
+          let prevId = 0;
+          if (classes.value.length > 0 && classIndex.value < classes.value.length) {
+            prevId = classes.value[classIndex.value].id;
+          }
           classes.value = list;
-          classIndex.value = 0;
+          let nextIndex = 0;
+          for (let i = 0; i < list.length; i++) {
+            if (list[i].id == prevId) {
+              nextIndex = i;
+            }
+          }
+          classIndex.value = nextIndex;
           if (list.length > 0) {
             loadStudents();
             loadIndicators();
@@ -465,7 +483,12 @@
         });
       }
       vue.onShow(() => {
-        boot();
+        if (!booted.value) {
+          booted.value = true;
+          boot();
+          return;
+        }
+        loadStudents();
       });
       return () => {
         "raw js";

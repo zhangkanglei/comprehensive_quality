@@ -110,6 +110,7 @@ const comment = ref('')
 const photos = ref([] as PhotoItem[])
 const submitting = ref(false)
 const loaded = ref(false)
+const booted = ref(false)
 
 const canSubmit = computed((): boolean => {
   return selectedStudentIds.value.length > 0 && selectedIndicatorIds.value.length > 0 && !submitting.value
@@ -141,13 +142,13 @@ function toggleIndicator(id: number) {
   }
 }
 
+// 注意：这里只刷新数据，不要清空 selectedStudentIds / selectedIndicatorIds。
+// 真机上从相册或相机返回会触发 onShow，若在此清空，用户已选的学生和评价项会全部丢失。
 function loadStudents() {
   if (classes.value.length == 0) {
     return
   }
   const cid = classes.value[classIndex.value].id
-  students.value = []
-  selectedStudentIds.value = []
   get('/api/v1/classes/' + cid + '/students', {}).then((data: any) => {
     students.value = data as StudentItem[]
     loaded.value = true
@@ -161,8 +162,6 @@ function loadIndicators() {
     return
   }
   const cid = classes.value[classIndex.value].id
-  tree.value = []
-  selectedIndicatorIds.value = []
   get('/api/v1/classes/' + cid + '/indicators', {}).then((data: any) => {
     templateName.value = (data.template as string) == null ? '' : (data.template as string)
     tree.value = data.tree as any[]
@@ -176,6 +175,9 @@ function switchClass(i: number) {
     return
   }
   classIndex.value = i
+  // 只有切换班级时才清空已选内容
+  selectedStudentIds.value = []
+  selectedIndicatorIds.value = []
   loadStudents()
   loadIndicators()
 }
@@ -193,13 +195,24 @@ function pickPhotos() {
   })
 }
 
-function uploadOne(localPath: string) {
-  uni.showLoading({ title: '上传中' })
-  uploadPhoto(localPath).then((data: any) => {
+let uploadingCount = 0
+
+function endUpload() {
+  uploadingCount = uploadingCount - 1
+  if (uploadingCount <= 0) {
+    uploadingCount = 0
     uni.hideLoading()
+  }
+}
+
+function uploadOne(localPath: string) {
+  uploadingCount = uploadingCount + 1
+  uni.showLoading({ title: '上传中 ' + uploadingCount })
+  uploadPhoto(localPath).then((data: any) => {
+    endUpload()
     photos.value.push({ path: data.path as string, thumb: data.thumb as string, url: data.url as string })
   }).catch((err: any) => {
-    uni.hideLoading()
+    endUpload()
     uni.showToast({ title: err.message as string, icon: 'none' })
   })
 }
@@ -245,8 +258,19 @@ function boot() {
   }
   get('/api/v1/classes', {}).then((data: any) => {
     const list = data as ClassItem[]
+    // 保留当前班级，避免刷新时跳回第一个班
+    let prevId = 0
+    if (classes.value.length > 0 && classIndex.value < classes.value.length) {
+      prevId = classes.value[classIndex.value].id
+    }
     classes.value = list
-    classIndex.value = 0
+    let nextIndex = 0
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id == prevId) {
+        nextIndex = i
+      }
+    }
+    classIndex.value = nextIndex
     if (list.length > 0) {
       loadStudents()
       loadIndicators()
@@ -257,7 +281,13 @@ function boot() {
 }
 
 onShow(() => {
-  boot()
+  if (!booted.value) {
+    booted.value = true
+    boot()
+    return
+  }
+  // 从相册、相机或记录页返回：只刷新学生数据，保留已选的人和评价项
+  loadStudents()
 })
 </script>
 
