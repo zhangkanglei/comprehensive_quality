@@ -1,0 +1,331 @@
+﻿<template>
+  <view class="page">
+    <view class="filter-bar">
+      <view class="filter" :class="status == 1 ? 'filter-on' : ''" @click="setStatus(1)">
+        <text class="filter-text" :class="status == 1 ? 'filter-text-on' : ''">有效点评</text>
+      </view>
+      <view class="filter" :class="status == 2 ? 'filter-on' : ''" @click="setStatus(2)">
+        <text class="filter-text" :class="status == 2 ? 'filter-text-on' : ''">已撤销</text>
+      </view>
+      <text class="filter-total">共 {{ total }} 条</text>
+    </view>
+
+    <scroll-view class="list" scroll-y="true" @scrolltolower="loadMore">
+      <view v-for="ev in items" :key="ev.id" class="card">
+        <view class="card-head">
+          <view class="who">
+            <text class="name">{{ ev.student }}</text>
+            <text class="meta">{{ ev.grade_name }}{{ ev.class_name }} · {{ ev.teacher }}</text>
+          </view>
+          <view class="right">
+            <text class="time">{{ ev.time }}</text>
+            <text v-if="ev.status == 2" class="revoked">已撤销</text>
+          </view>
+        </view>
+
+        <view class="behaviors">
+          <view v-for="(it, i) in ev.items" :key="i" class="behavior"
+                :class="it.eval_type == 'improve' ? 'behavior-improve' : 'behavior-praise'">
+            <text class="behavior-text">{{ it.name }}</text>
+            <text v-if="it.flowers > 0" class="behavior-flowers">+{{ it.flowers }}</text>
+          </view>
+        </view>
+
+        <text v-if="ev.comment.length > 0" class="comment">{{ ev.comment }}</text>
+
+        <view v-if="ev.photos.length > 0" class="photos">
+          <image v-for="(p, i) in ev.photos" :key="i" class="photo" :src="mediaUrl(p.thumb)" mode="aspectFill" />
+        </view>
+
+        <view v-if="ev.can_revoke" class="actions">
+          <view class="revoke" @click="revoke(ev.id)">
+            <text class="revoke-text">撤销</text>
+          </view>
+        </view>
+      </view>
+
+      <text v-if="items.length == 0 && loaded" class="empty">还没有点评记录</text>
+      <text v-if="loading" class="loading">加载中…</text>
+      <text v-if="!hasMore && items.length > 0" class="loading">没有更多了</text>
+      <view class="bottom-space"></view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { get, post, getToken, mediaUrl } from '@/utils/api.uts'
+
+const items = ref([] as any[])
+const page = ref(1)
+const total = ref(0)
+const pages = ref(1)
+const status = ref(1)
+const loading = ref(false)
+const loaded = ref(false)
+const hasMore = ref(true)
+
+function fetchPage(reset: boolean) {
+  if (loading.value) {
+    return
+  }
+  if (reset) {
+    page.value = 1
+    hasMore.value = true
+  } else if (!hasMore.value) {
+    return
+  }
+  loading.value = true
+  get('/api/v1/evaluations?status=' + status.value + '&page=' + page.value + '&size=15', {}).then((data: any) => {
+    const list = data.items as any[]
+    if (reset) {
+      items.value = list
+    } else {
+      for (let i = 0; i < list.length; i++) {
+        items.value.push(list[i])
+      }
+    }
+    total.value = data.total as number
+    pages.value = data.pages as number
+    hasMore.value = page.value < pages.value
+    page.value = page.value + 1
+    loading.value = false
+    loaded.value = true
+  }).catch((err: any) => {
+    loading.value = false
+    uni.showToast({ title: err.message as string, icon: 'none' })
+  })
+}
+
+function loadMore() {
+  fetchPage(false)
+}
+
+function setStatus(s: number) {
+  if (s == status.value) {
+    return
+  }
+  status.value = s
+  items.value = []
+  loaded.value = false
+  fetchPage(true)
+}
+
+function revoke(id: number) {
+  uni.showModal({
+    title: '撤销点评',
+    content: '撤销后该条点评的红花会一并扣回，确定撤销吗？',
+    success: (res) => {
+      if (res.confirm) {
+        post('/api/v1/evaluations/' + id + '/revoke', {}).then((data: any) => {
+          uni.showToast({ title: '已撤销', icon: 'success' })
+          fetchPage(true)
+        }).catch((err: any) => {
+          uni.showToast({ title: err.message as string, icon: 'none' })
+        })
+      }
+    }
+  })
+}
+
+onShow(() => {
+  if (getToken().length == 0) {
+    uni.redirectTo({ url: '/pages/login/login' })
+    return
+  }
+  fetchPage(true)
+})
+</script>
+
+<style>
+.page {
+  flex: 1;
+  background-color: #F5F7FA;
+}
+
+.filter-bar {
+  flex-direction: row;
+  align-items: center;
+  background-color: #FFFFFF;
+  padding: 16rpx 24rpx 16rpx 24rpx;
+}
+
+.filter {
+  height: 56rpx;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+  border-radius: 28rpx;
+  background-color: #F0F2F5;
+  margin-right: 16rpx;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-on {
+  background-color: #2E7D32;
+}
+
+.filter-text {
+  font-size: 25rpx;
+  color: #5A6472;
+}
+
+.filter-text-on {
+  color: #FFFFFF;
+}
+
+.filter-total {
+  flex: 1;
+  text-align: right;
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.list {
+  flex: 1;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+}
+
+.card {
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-top: 20rpx;
+}
+
+.card-head {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.who {
+  flex-direction: column;
+}
+
+.name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1F2D3D;
+}
+
+.meta {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.right {
+  align-items: flex-end;
+}
+
+.time {
+  font-size: 22rpx;
+  color: #A8B0BD;
+}
+
+.revoked {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #D93025;
+}
+
+.behaviors {
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.behavior {
+  flex-direction: row;
+  align-items: center;
+  padding-left: 16rpx;
+  padding-right: 16rpx;
+  height: 50rpx;
+  border-radius: 25rpx;
+  margin-right: 12rpx;
+  margin-bottom: 10rpx;
+}
+
+.behavior-praise {
+  background-color: #EDF7ED;
+}
+
+.behavior-improve {
+  background-color: #FDF1F1;
+}
+
+.behavior-text {
+  font-size: 23rpx;
+  color: #3A4553;
+}
+
+.behavior-flowers {
+  margin-left: 8rpx;
+  font-size: 21rpx;
+  color: #E8A33D;
+}
+
+.comment {
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  color: #5A6472;
+  line-height: 38rpx;
+}
+
+.photos {
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+
+.photo {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 8rpx;
+  margin-right: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.actions {
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-top: 8rpx;
+}
+
+.revoke {
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+  height: 52rpx;
+  border-radius: 26rpx;
+  border-width: 1rpx;
+  border-style: solid;
+  border-color: #E3E7EE;
+  align-items: center;
+  justify-content: center;
+}
+
+.revoke-text {
+  font-size: 23rpx;
+  color: #8A94A6;
+}
+
+.empty {
+  text-align: center;
+  font-size: 26rpx;
+  color: #A8B0BD;
+  margin-top: 80rpx;
+}
+
+.loading {
+  text-align: center;
+  font-size: 23rpx;
+  color: #B6BDC8;
+  margin-top: 24rpx;
+}
+
+.bottom-space {
+  height: 40rpx;
+}
+</style>

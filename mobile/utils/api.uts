@@ -1,0 +1,123 @@
+// 移动端统一请求封装：Bearer Token 认证，与网页端 Cookie 会话互不影响
+export const BASE_URL: string = 'http://192.168.31.203:8000'
+
+const TOKEN_KEY: string = 'cq_token'
+const USER_KEY: string = 'cq_user'
+
+let memoryToken: string = ''
+
+export function getToken(): string {
+  if (memoryToken.length > 0) {
+    return memoryToken
+  }
+  const saved = uni.getStorageSync(TOKEN_KEY) as string
+  memoryToken = saved == null ? '' : saved
+  return memoryToken
+}
+
+export function setToken(token: string) {
+  memoryToken = token
+  uni.setStorageSync(TOKEN_KEY, token)
+}
+
+export function clearToken() {
+  memoryToken = ''
+  uni.removeStorageSync(TOKEN_KEY)
+  uni.removeStorageSync(USER_KEY)
+}
+
+export function saveUser(user: any) {
+  uni.setStorageSync(USER_KEY, JSON.stringify(user))
+}
+
+export function getUser(): any {
+  const raw = uni.getStorageSync(USER_KEY) as string
+  if (raw == null || raw.length == 0) {
+    return null
+  }
+  try {
+    return JSON.parse(raw) as any
+  } catch (e) {
+    return null
+  }
+}
+
+// 后端返回的是相对路径（/api/v1/media/xxx），图片标签无法带 header，改用 query 传 token
+export function mediaUrl(path: string): string {
+  if (path == null || path.length == 0) {
+    return ''
+  }
+  if (path.indexOf('http') == 0) {
+    return path
+  }
+  const token = getToken()
+  const sep = path.indexOf('?') >= 0 ? '&' : '?'
+  return BASE_URL + path + sep + 'token=' + token
+}
+
+export function request(path: string, method: string, data: any): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const header: any = { 'Content-Type': 'application/json' }
+    const token = getToken()
+    if (token.length > 0) {
+      header['Authorization'] = 'Bearer ' + token
+    }
+    uni.request({
+      url: BASE_URL + path,
+      method: method as any,
+      data: data,
+      header: header,
+      success: (res) => {
+        const body = res.data as any
+        if (body != null && body.ok == true) {
+          resolve(body.data)
+        } else {
+          const msg = (body != null && body.message != null) ? (body.message as string) : ('请求失败（' + res.statusCode + '）')
+          if (res.statusCode == 401) {
+            clearToken()
+          }
+          reject({ message: msg, statusCode: res.statusCode })
+        }
+      },
+      fail: (err) => {
+        reject({ message: '网络连接失败，请检查网络后重试', statusCode: 0 })
+      }
+    })
+  })
+}
+
+export function get(path: string, data: any): Promise<any> {
+  return request(path, 'GET', data)
+}
+
+export function post(path: string, data: any): Promise<any> {
+  return request(path, 'POST', data)
+}
+
+// 上传单张照片，返回 { path, thumb, url }
+export function uploadPhoto(filePath: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const token = getToken()
+    uni.uploadFile({
+      url: BASE_URL + '/api/v1/uploads/photo',
+      filePath: filePath,
+      name: 'file',
+      header: { 'Authorization': 'Bearer ' + token },
+      success: (res) => {
+        try {
+          const body = JSON.parse(res.data) as any
+          if (body.ok == true) {
+            resolve(body.data)
+          } else {
+            reject({ message: (body.message as string) })
+          }
+        } catch (e) {
+          reject({ message: '照片上传失败' })
+        }
+      },
+      fail: (err) => {
+        reject({ message: '照片上传失败，请重试' })
+      }
+    })
+  })
+}

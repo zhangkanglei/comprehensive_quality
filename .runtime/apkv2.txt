@@ -1,0 +1,7 @@
+﻿size MB: 20.73
+entries: 1157 | dex: 4
+signature: ['META-INF/CERT.RSA']
+usesCleartextTraffic: False
+com.airuide.evaluation: True
+android.permission.CAMERA: True
+android.permission.INTERNET: True

@@ -1,0 +1,335 @@
+﻿<template>
+  <view class="page">
+    <scroll-view class="body" scroll-y="true">
+      <view class="profile">
+        <view class="avatar">
+          <text class="avatar-text">{{ initial }}</text>
+        </view>
+        <view class="profile-info">
+          <text class="name">{{ userName }}</text>
+          <text class="role">{{ roleLabel }}<text v-if="department.length > 0"> · {{ department }}</text></text>
+          <text class="account">账号 {{ account }}</text>
+        </view>
+      </view>
+
+      <view class="stats">
+        <view class="stat">
+          <text class="stat-num">{{ today }}</text>
+          <text class="stat-label">今日点评</text>
+        </view>
+        <view class="stat-line"></view>
+        <view class="stat">
+          <text class="stat-num">{{ week }}</text>
+          <text class="stat-label">本周点评</text>
+        </view>
+        <view class="stat-line"></view>
+        <view class="stat">
+          <text class="stat-num">{{ total }}</text>
+          <text class="stat-label">累计点评</text>
+        </view>
+      </view>
+
+      <view class="menu">
+        <view class="menu-item" @click="togglePassword">
+          <text class="menu-text">修改密码</text>
+          <text class="menu-arrow">{{ showPassword ? '收起' : '›' }}</text>
+        </view>
+
+        <view v-if="showPassword" class="pwd-box">
+          <input class="pwd-input" v-model="oldPassword" password placeholder="当前密码" />
+          <input class="pwd-input" v-model="newPassword" password placeholder="新密码（至少 8 位，含字母和数字）" />
+          <input class="pwd-input" v-model="confirmPassword" password placeholder="确认新密码" />
+          <text v-if="pwdMsg.length > 0" class="pwd-msg">{{ pwdMsg }}</text>
+          <view class="pwd-btn" @click="changePassword">
+            <text class="pwd-btn-text">{{ saving ? '保存中…' : '保存' }}</text>
+          </view>
+        </view>
+
+        <view class="menu-item" @click="doLogout">
+          <text class="menu-text-danger">退出登录</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <text class="version">艾瑞德评价 v1.0.0</text>
+      <view class="bottom-space"></view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { get, post, getToken, clearToken, getUser, saveUser } from '@/utils/api.uts'
+
+const userName = ref('')
+const account = ref('')
+const roleLabel = ref('')
+const department = ref('')
+const initial = ref('')
+const today = ref(0)
+const week = ref(0)
+const total = ref(0)
+
+const showPassword = ref(false)
+const oldPassword = ref('')
+const newPassword = ref('')
+const confirmPassword = ref('')
+const pwdMsg = ref('')
+const saving = ref(false)
+
+function applyUser(u: any) {
+  if (u == null) {
+    return
+  }
+  userName.value = (u.name as string) == null ? '' : (u.name as string)
+  account.value = (u.username as string) == null ? '' : (u.username as string)
+  roleLabel.value = (u.role_label as string) == null ? '' : (u.role_label as string)
+  department.value = (u.department as string) == null ? '' : (u.department as string)
+  initial.value = userName.value.length > 0 ? userName.value.substring(0, 1) : '?'
+}
+
+function loadMe() {
+  get('/api/v1/auth/me', {}).then((data: any) => {
+    applyUser(data)
+    saveUser(data)
+  }).catch((err: any) => {
+    if (err.statusCode == 401) {
+      uni.redirectTo({ url: '/pages/login/login' })
+    }
+  })
+  get('/api/v1/stats/overview', {}).then((data: any) => {
+    today.value = data.today as number
+    week.value = data.week as number
+    total.value = data.total as number
+  }).catch((err: any) => {
+  })
+}
+
+function togglePassword() {
+  showPassword.value = !showPassword.value
+  pwdMsg.value = ''
+}
+
+function changePassword() {
+  if (saving.value) {
+    return
+  }
+  if (oldPassword.value.length == 0) {
+    pwdMsg.value = '请输入当前密码'
+    return
+  }
+  if (newPassword.value.length < 8) {
+    pwdMsg.value = '新密码至少 8 位'
+    return
+  }
+  if (newPassword.value != confirmPassword.value) {
+    pwdMsg.value = '两次输入的新密码不一致'
+    return
+  }
+  pwdMsg.value = ''
+  saving.value = true
+  post('/api/v1/auth/password', { old_password: oldPassword.value, new_password: newPassword.value }).then((data: any) => {
+    saving.value = false
+    oldPassword.value = ''
+    newPassword.value = ''
+    confirmPassword.value = ''
+    showPassword.value = false
+    uni.showToast({ title: '密码已修改', icon: 'success' })
+  }).catch((err: any) => {
+    saving.value = false
+    pwdMsg.value = err.message as string
+  })
+}
+
+function doLogout() {
+  uni.showModal({
+    title: '退出登录',
+    content: '退出后需要重新输入账号密码，确定退出吗？',
+    success: (res) => {
+      if (res.confirm) {
+        clearToken()
+        uni.reLaunch({ url: '/pages/login/login' })
+      }
+    }
+  })
+}
+
+onShow(() => {
+  if (getToken().length == 0) {
+    uni.redirectTo({ url: '/pages/login/login' })
+    return
+  }
+  const cached = getUser()
+  applyUser(cached)
+  loadMe()
+})
+</script>
+
+<style>
+.page {
+  flex: 1;
+  background-color: #F5F7FA;
+}
+
+.body {
+  flex: 1;
+}
+
+.profile {
+  flex-direction: row;
+  align-items: center;
+  background-color: #2E7D32;
+  padding: 48rpx 32rpx 56rpx 32rpx;
+}
+
+.avatar {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 56rpx;
+  background-color: #FFFFFF;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-text {
+  font-size: 44rpx;
+  color: #2E7D32;
+  font-weight: bold;
+}
+
+.profile-info {
+  margin-left: 24rpx;
+}
+
+.name {
+  font-size: 36rpx;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+.role {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #C8E6C9;
+}
+
+.account {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #A5D6A7;
+}
+
+.stats {
+  flex-direction: row;
+  align-items: center;
+  background-color: #FFFFFF;
+  margin: -32rpx 24rpx 0 24rpx;
+  border-radius: 16rpx;
+  padding-top: 28rpx;
+  padding-bottom: 28rpx;
+}
+
+.stat {
+  flex: 1;
+  align-items: center;
+}
+
+.stat-num {
+  font-size: 40rpx;
+  color: #2E7D32;
+  font-weight: bold;
+}
+
+.stat-label {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.stat-line {
+  width: 1rpx;
+  height: 48rpx;
+  background-color: #EDEFF3;
+}
+
+.menu {
+  background-color: #FFFFFF;
+  margin: 20rpx 24rpx 0 24rpx;
+  border-radius: 16rpx;
+}
+
+.menu-item {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 28rpx 30rpx 28rpx;
+  border-bottom-width: 1rpx;
+  border-bottom-style: solid;
+  border-bottom-color: #F2F4F7;
+}
+
+.menu-text {
+  font-size: 28rpx;
+  color: #1F2D3D;
+}
+
+.menu-text-danger {
+  font-size: 28rpx;
+  color: #D93025;
+}
+
+.menu-arrow {
+  font-size: 26rpx;
+  color: #B6BDC8;
+}
+
+.pwd-box {
+  padding: 8rpx 28rpx 28rpx 28rpx;
+  border-bottom-width: 1rpx;
+  border-bottom-style: solid;
+  border-bottom-color: #F2F4F7;
+}
+
+.pwd-input {
+  height: 84rpx;
+  background-color: #F5F7FA;
+  border-radius: 10rpx;
+  padding-left: 20rpx;
+  padding-right: 20rpx;
+  font-size: 26rpx;
+  color: #1F2D3D;
+  margin-top: 14rpx;
+}
+
+.pwd-msg {
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  color: #D93025;
+}
+
+.pwd-btn {
+  margin-top: 20rpx;
+  height: 80rpx;
+  border-radius: 10rpx;
+  background-color: #2E7D32;
+  align-items: center;
+  justify-content: center;
+}
+
+.pwd-btn-text {
+  font-size: 28rpx;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+.version {
+  text-align: center;
+  font-size: 22rpx;
+  color: #B6BDC8;
+  margin-top: 40rpx;
+}
+
+.bottom-space {
+  height: 60rpx;
+}
+</style>

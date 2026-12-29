@@ -15,6 +15,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -26,8 +27,8 @@ from app.core.permissions import PermissionError_
 from app.core.web import render
 from app.models import User
 from app.routers import (
-    archive, auth, dashboard, evaluation, indicators, media, org, settings as settings_router,
-    stats,
+    api, archive, auth, dashboard, evaluation, indicators, media, org,
+    settings as settings_router, stats,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -44,6 +45,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan, docs_url=None, redoc_url=None)
+
+# 移动端 H5 可能部署在不同端口/域名，API 使用 Bearer Token 而非 Cookie，
+# 因此放开跨域且不携带凭证，避免浏览器预检失败。
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
@@ -121,6 +132,7 @@ app.include_router(stats.router)
 app.include_router(archive.router)
 app.include_router(settings_router.router)
 app.include_router(media.router)
+app.include_router(api.router)
 
 
 if __name__ == "__main__":

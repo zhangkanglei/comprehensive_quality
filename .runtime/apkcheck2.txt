@@ -1,0 +1,4 @@
+﻿res/xml entries: ['META-INF/uniappx/auto-register/io_dcloud_uni_getNetworkType.properties', 'META-INF/uniappx/auto-register/io_dcloud_uts_uniNetwork.properties']
+usesCleartextTraffic -> NOT FOUND
+networkSecurityConfig -> NOT FOUND
+cleartextTrafficPermitted -> NOT FOUND

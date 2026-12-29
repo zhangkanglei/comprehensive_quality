@@ -110,46 +110,39 @@ def _save_photo(file: UploadFile, student_id: int) -> tuple[str, str, int]:
     return f"evaluation/{name}", f"thumbs/{name}", len(raw)
 
 
-@router.post("/evaluate")
-async def evaluate_submit(
-    request: Request,
-    class_id: int = Form(...),
-    student_ids: list[int] = Form([]),
-    indicator_ids: list[int] = Form([]),
-    comment: str = Form(""),
-    evaluated_at: str = Form(""),
-    photos: list[UploadFile] = File(default=[]),
-    db: Session = Depends(get_db),
-):
-    user = _user(request)
+def create_evaluations(db: Session, user: User, class_id: int, student_ids: list[int],
+                       indicator_ids: list[int], comment: str,
+                       saved_photos: list[tuple[str, str, int]]) -> tuple[int, str]:
+    """创建点评，网页端与移动端 API 共用同一套校验与写入逻辑。
+
+    saved_photos 为已落盘的照片 (相对路径, 缩略图相对路径, 字节数)。
+    校验不通过抛 ValueError，无权限抛 PermissionError_；成功返回 (创建条数, 行为名串)。
+    """
     if not can_evaluate_class(db, user, class_id):
         raise PermissionError_("您不是该班任课教师，无法点评")
     if not student_ids:
-        flash(request, "请至少选择一名学生", "danger")
-        return redirect(f"/evaluate?class_id={class_id}")
+        raise ValueError("请至少选择一名学生")
     if not indicator_ids:
-        flash(request, "请至少选择一个评价行为", "danger")
-        return redirect(f"/evaluate?class_id={class_id}")
+        raise ValueError("请至少选择一个评价行为")
 
     cls = db.get(ClassGroup, class_id)
+    if not cls:
+        raise ValueError("班级不存在")
     template = resolve_template_for_class(db, class_id)
     if not template:
-        flash(request, "该班级尚未配置评价指标，请联系管理员", "danger")
-        return redirect(f"/evaluate?class_id={class_id}")
+        raise ValueError("该班级尚未配置评价指标，请联系管理员")
 
     inds = db.scalars(select(Indicator).where(
         Indicator.id.in_(indicator_ids), Indicator.template_id == template.id,
         Indicator.level == 3, Indicator.status == 1)).all()
     if not inds:
-        flash(request, "所选评价行为无效或已停用", "danger")
-        return redirect(f"/evaluate?class_id={class_id}")
+        raise ValueError("所选评价行为无效或已停用")
 
     valid_students = db.scalars(select(Student).where(
         Student.id.in_(student_ids), Student.class_id == class_id,
         Student.status == 1)).all()
     if not valid_students:
-        flash(request, "所选学生不属于该班级", "danger")
-        return redirect(f"/evaluate?class_id={class_id}")
+        raise ValueError("所选学生不属于该班级")
 
     # 点评时间统一取提交时刻，前端不再提供录入入口
     when = datetime.now()
@@ -157,16 +150,6 @@ async def evaluate_submit(
         Semester.start_date <= when.date(), Semester.end_date >= when.date())).first()
     if not semester:
         semester = st.current_semester(db)
-
-    valid_photos = [p for p in (photos or []) if p and p.filename]
-    saved: list[tuple[str, str, int]] = []
-    if valid_photos:
-        try:
-            for p in valid_photos[:6]:
-                saved.append(_save_photo(p, valid_students[0].id))
-        except ValueError as e:
-            flash(request, str(e), "danger")
-            return redirect(f"/evaluate?class_id={class_id}")
 
     praise_flowers = sum((i.default_flowers or 0) for i in inds if i.eval_type == "praise")
     types = {i.eval_type for i in inds}
@@ -191,15 +174,42 @@ async def evaluate_submit(
                 eval_type=ind.eval_type or "praise",
                 flowers=ind.default_flowers if ind.eval_type == "praise" else 0,
             ))
-        for idx, (rel, thumb, size) in enumerate(saved):
+        for rel, thumb, size in saved_photos:
             db.add(EvaluationPhoto(evaluation_id=ev.id, student_id=s.id,
                                    file_path=rel, thumb_path=thumb, file_size=size))
         created += 1
 
     log(db, user, "evaluation_create", "evaluation", None,
-        f"点评 {created} 名学生，行为：{'、'.join(i.name for i in inds)}，照片 {len(saved)} 张")
+        f"点评 {created} 名学生，行为：{'、'.join(i.name for i in inds)}，"
+        f"照片 {len(saved_photos)} 张")
     db.commit()
-    names = "、".join(i.name for i in inds)
+    return created, "、".join(i.name for i in inds)
+
+
+@router.post("/evaluate")
+async def evaluate_submit(
+    request: Request,
+    class_id: int = Form(...),
+    student_ids: list[int] = Form([]),
+    indicator_ids: list[int] = Form([]),
+    comment: str = Form(""),
+    photos: list[UploadFile] = File(default=[]),
+    db: Session = Depends(get_db),
+):
+    user = _user(request)
+    if not can_evaluate_class(db, user, class_id):
+        raise PermissionError_("您不是该班任课教师，无法点评")
+
+    valid_photos = [p for p in (photos or []) if p and p.filename]
+    saved: list[tuple[str, str, int]] = []
+    try:
+        for p in valid_photos[:6]:
+            saved.append(_save_photo(p, student_ids[0] if student_ids else 0))
+        created, names = create_evaluations(db, user, class_id, student_ids, indicator_ids,
+                                            comment, saved)
+    except ValueError as e:
+        flash(request, str(e), "danger")
+        return redirect(f"/evaluate?class_id={class_id}")
     flash(request, f"已为 {created} 名学生记录点评：{names}", "success")
     return redirect(f"/evaluate?class_id={class_id}")
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.airuide.evaluation">
+    <!--
+        允许明文 HTTP：内网服务地址是 http://192.168.31.203:8000。
+        targetSdkVersion >= 28 时 Android 默认禁止 cleartext，这里显式放开。
+        正式对外发布时应换成 HTTPS 并去掉此项。
+    -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

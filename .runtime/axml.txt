@@ -1,0 +1,33 @@
+﻿.\venv\Scripts\python.exe : res1 is not zero!
+所在位置 行:13 字符: 56
++ ... -Encoding utf8; .\venv\Scripts\python.exe tools\_axml.py 2>&1 | Out-F ...
++                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (res1 is not zero!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+res1 is not zero!
+Traceback (most recent call last):
+  File "E:\PycharmProjects\comprehensive_quality\tools\_axml.py", line 11, in <module>
+package: com.airuide.evaluation
+versionName: 1.0.0 | versionCode: 100
+minSdk: 23 | targetSdk: 27
+app name: 艾瑞德评价
+perms: ['android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.INTERNET', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.CAMERA']
+    print("cleartext:", a.get_element("application", "usesCleartextTraffic"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'DeprecationWarning' object is not callable

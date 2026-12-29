@@ -1,0 +1,10 @@
+﻿exists: True size MB: 20.73
+entries: 1157
+AndroidManifest.xml -> True
+classes.dex -> True
+signatures: ['META-INF/CERT.SF', 'META-INF/CERT.RSA', 'META-INF/MANIFEST.MF']
+dex count: 4
+manifest contains usesCleartextTraffic: False
+manifest contains android.permission.CAMERA: True
+manifest contains com.airuide.evaluation: True
+manifest contains networkSecurityConfig: False

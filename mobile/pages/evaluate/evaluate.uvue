@@ -1,0 +1,585 @@
+﻿<template>
+  <view class="page">
+    <scroll-view class="class-bar" scroll-x="true">
+      <view class="class-bar-inner">
+        <view v-for="(c, i) in classes" :key="c.id" class="class-chip"
+              :class="i == classIndex ? 'class-chip-on' : ''" @click="switchClass(i)">
+          <text class="class-chip-text" :class="i == classIndex ? 'class-chip-text-on' : ''">{{ c.grade }} · {{ c.name }}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <scroll-view class="body" scroll-y="true">
+      <view class="section">
+        <view class="section-head">
+          <text class="section-title">选择学生</text>
+          <text class="section-extra">已选 {{ selectedStudentIds.length }} 人</text>
+        </view>
+        <view class="student-grid">
+          <view v-for="s in students" :key="s.id" class="student-card"
+                :class="isStudentOn(s.id) ? 'student-card-on' : ''" @click="toggleStudent(s.id)">
+            <image v-if="s.avatar.length > 0" class="avatar" :src="mediaUrl(s.avatar)" mode="aspectFill" />
+            <view v-else class="avatar avatar-fallback">
+              <text class="avatar-text">{{ s.initial }}</text>
+            </view>
+            <text class="student-name">{{ s.name }}</text>
+            <text class="student-flowers">{{ s.flowers }} 朵</text>
+          </view>
+        </view>
+        <text v-if="students.length == 0 && loaded" class="empty">该班级暂无学生</text>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <text class="section-title">评价行为</text>
+          <text class="section-extra">{{ templateName }}</text>
+        </view>
+        <view v-for="l1 in tree" :key="l1.id" class="group">
+          <text class="group-title">{{ l1.name }}</text>
+          <view v-for="l2 in l1.children" :key="l2.id" class="subgroup">
+            <text class="subgroup-title">{{ l2.name }}</text>
+            <view class="chip-row">
+              <view v-for="l3 in l2.children" :key="l3.id" class="chip"
+                    :class="isIndicatorOn(l3.id) ? 'chip-on' : 'chip-' + l3.eval_type"
+                    @click="toggleIndicator(l3.id)">
+                <text class="chip-text" :class="isIndicatorOn(l3.id) ? 'chip-text-on' : ''">{{ l3.name }}</text>
+                <text v-if="l3.default_flowers > 0" class="chip-flowers">+{{ l3.default_flowers }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <text class="section-title">点评内容</text>
+          <text class="section-extra">选填</text>
+        </view>
+        <textarea class="comment" v-model="comment" placeholder="记录具体表现，可留空" :maxlength="200" />
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <text class="section-title">现场照片</text>
+          <text class="section-extra">{{ photos.length }}/6</text>
+        </view>
+        <view class="photo-row">
+          <view v-for="(p, i) in photos" :key="p.path" class="photo-item">
+            <image class="photo" :src="mediaUrl(p.thumb)" mode="aspectFill" />
+            <view class="photo-del" @click="removePhoto(i)">
+              <text class="photo-del-text">×</text>
+            </view>
+          </view>
+          <view v-if="photos.length < 6" class="photo-add" @click="pickPhotos">
+            <text class="photo-add-text">＋</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </scroll-view>
+
+    <view class="submit-bar">
+      <view class="submit-info">
+        <text class="submit-count">{{ selectedStudentIds.length }}</text>
+        <text class="submit-label">名学生 · {{ selectedIndicatorIds.length }} 项行为</text>
+      </view>
+      <view class="submit-btn" :class="canSubmit ? 'submit-btn-on' : ''" @click="submit">
+        <text class="submit-btn-text">{{ submitting ? '提交中…' : '提交点评' }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { get, post, getToken, mediaUrl, uploadPhoto } from '@/utils/api.uts'
+
+type ClassItem = { id: number, name: string, grade: string, can_evaluate: boolean }
+type StudentItem = { id: number, name: string, no: string, gender: string, avatar: string, initial: string, flowers: number }
+type PhotoItem = { path: string, thumb: string, url: string }
+
+const classes = ref([] as ClassItem[])
+const classIndex = ref(0)
+const students = ref([] as StudentItem[])
+const tree = ref([] as any[])
+const templateName = ref('')
+const selectedStudentIds = ref([] as number[])
+const selectedIndicatorIds = ref([] as number[])
+const comment = ref('')
+const photos = ref([] as PhotoItem[])
+const submitting = ref(false)
+const loaded = ref(false)
+
+const canSubmit = computed((): boolean => {
+  return selectedStudentIds.value.length > 0 && selectedIndicatorIds.value.length > 0 && !submitting.value
+})
+
+function isStudentOn(id: number): boolean {
+  return selectedStudentIds.value.indexOf(id) >= 0
+}
+
+function isIndicatorOn(id: number): boolean {
+  return selectedIndicatorIds.value.indexOf(id) >= 0
+}
+
+function toggleStudent(id: number) {
+  const idx = selectedStudentIds.value.indexOf(id)
+  if (idx >= 0) {
+    selectedStudentIds.value.splice(idx, 1)
+  } else {
+    selectedStudentIds.value.push(id)
+  }
+}
+
+function toggleIndicator(id: number) {
+  const idx = selectedIndicatorIds.value.indexOf(id)
+  if (idx >= 0) {
+    selectedIndicatorIds.value.splice(idx, 1)
+  } else {
+    selectedIndicatorIds.value.push(id)
+  }
+}
+
+function loadStudents() {
+  if (classes.value.length == 0) {
+    return
+  }
+  const cid = classes.value[classIndex.value].id
+  students.value = []
+  selectedStudentIds.value = []
+  get('/api/v1/classes/' + cid + '/students', {}).then((data: any) => {
+    students.value = data as StudentItem[]
+    loaded.value = true
+  }).catch((err: any) => {
+    uni.showToast({ title: err.message as string, icon: 'none' })
+  })
+}
+
+function loadIndicators() {
+  if (classes.value.length == 0) {
+    return
+  }
+  const cid = classes.value[classIndex.value].id
+  tree.value = []
+  selectedIndicatorIds.value = []
+  get('/api/v1/classes/' + cid + '/indicators', {}).then((data: any) => {
+    templateName.value = (data.template as string) == null ? '' : (data.template as string)
+    tree.value = data.tree as any[]
+  }).catch((err: any) => {
+    uni.showToast({ title: err.message as string, icon: 'none' })
+  })
+}
+
+function switchClass(i: number) {
+  if (i == classIndex.value) {
+    return
+  }
+  classIndex.value = i
+  loadStudents()
+  loadIndicators()
+}
+
+function pickPhotos() {
+  uni.chooseImage({
+    count: 6 - photos.value.length,
+    sizeType: ['compressed'],
+    success: (res) => {
+      const paths = res.tempFilePaths as string[]
+      for (let i = 0; i < paths.length; i++) {
+        uploadOne(paths[i])
+      }
+    }
+  })
+}
+
+function uploadOne(localPath: string) {
+  uni.showLoading({ title: '上传中' })
+  uploadPhoto(localPath).then((data: any) => {
+    uni.hideLoading()
+    photos.value.push({ path: data.path as string, thumb: data.thumb as string, url: data.url as string })
+  }).catch((err: any) => {
+    uni.hideLoading()
+    uni.showToast({ title: err.message as string, icon: 'none' })
+  })
+}
+
+function removePhoto(i: number) {
+  photos.value.splice(i, 1)
+}
+
+function submit() {
+  if (!canSubmit.value) {
+    return
+  }
+  submitting.value = true
+  const paths = [] as string[]
+  for (let i = 0; i < photos.value.length; i++) {
+    paths.push(photos.value[i].path)
+  }
+  const payload = {
+    class_id: classes.value[classIndex.value].id,
+    student_ids: selectedStudentIds.value,
+    indicator_ids: selectedIndicatorIds.value,
+    comment: comment.value,
+    photo_paths: paths
+  }
+  post('/api/v1/evaluations', payload).then((data: any) => {
+    submitting.value = false
+    uni.showToast({ title: '已记录 ' + (data.created as number) + ' 名学生', icon: 'success' })
+    selectedStudentIds.value = []
+    selectedIndicatorIds.value = []
+    comment.value = ''
+    photos.value = []
+    loadStudents()
+  }).catch((err: any) => {
+    submitting.value = false
+    uni.showToast({ title: err.message as string, icon: 'none' })
+  })
+}
+
+function boot() {
+  if (getToken().length == 0) {
+    uni.redirectTo({ url: '/pages/login/login' })
+    return
+  }
+  get('/api/v1/classes', {}).then((data: any) => {
+    const list = data as ClassItem[]
+    classes.value = list
+    classIndex.value = 0
+    if (list.length > 0) {
+      loadStudents()
+      loadIndicators()
+    }
+  }).catch((err: any) => {
+    uni.showToast({ title: err.message as string, icon: 'none' })
+  })
+}
+
+onShow(() => {
+  boot()
+})
+</script>
+
+<style>
+.page {
+  flex: 1;
+  background-color: #F5F7FA;
+}
+
+.class-bar {
+  height: 96rpx;
+  background-color: #FFFFFF;
+}
+
+.class-bar-inner {
+  flex-direction: row;
+  align-items: center;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+}
+
+.class-chip {
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+  height: 64rpx;
+  border-radius: 32rpx;
+  background-color: #F0F2F5;
+  margin-right: 16rpx;
+  align-items: center;
+  justify-content: center;
+}
+
+.class-chip-on {
+  background-color: #2E7D32;
+}
+
+.class-chip-text {
+  font-size: 26rpx;
+  color: #5A6472;
+}
+
+.class-chip-text-on {
+  color: #FFFFFF;
+}
+
+.body {
+  flex: 1;
+}
+
+.section {
+  background-color: #FFFFFF;
+  margin-top: 20rpx;
+  padding: 28rpx 24rpx 28rpx 24rpx;
+  border-radius: 16rpx;
+}
+
+.section-head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1F2D3D;
+}
+
+.section-extra {
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.student-grid {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.student-card {
+  width: 156rpx;
+  align-items: center;
+  padding-top: 16rpx;
+  padding-bottom: 16rpx;
+  margin-right: 12rpx;
+  margin-bottom: 12rpx;
+  border-radius: 12rpx;
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: #EDEFF3;
+  background-color: #FFFFFF;
+}
+
+.student-card-on {
+  border-color: #2E7D32;
+  background-color: #EDF7ED;
+}
+
+.avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 36rpx;
+}
+
+.avatar-fallback {
+  background-color: #DCE7DC;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-text {
+  font-size: 30rpx;
+  color: #2E7D32;
+}
+
+.student-name {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #1F2D3D;
+}
+
+.student-flowers {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #E8A33D;
+}
+
+.empty {
+  font-size: 24rpx;
+  color: #A8B0BD;
+  text-align: center;
+  padding-top: 24rpx;
+}
+
+.group {
+  margin-bottom: 8rpx;
+}
+
+.group-title {
+  font-size: 26rpx;
+  color: #2E7D32;
+  font-weight: bold;
+  margin-top: 16rpx;
+}
+
+.subgroup {
+  margin-top: 8rpx;
+}
+
+.subgroup-title {
+  font-size: 24rpx;
+  color: #8A94A6;
+  margin-top: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.chip-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.chip {
+  flex-direction: row;
+  align-items: center;
+  padding-left: 20rpx;
+  padding-right: 20rpx;
+  height: 60rpx;
+  border-radius: 30rpx;
+  margin-right: 12rpx;
+  margin-bottom: 12rpx;
+  border-width: 2rpx;
+  border-style: solid;
+}
+
+.chip-praise {
+  background-color: #F3F8F3;
+  border-color: #CFE3CF;
+}
+
+.chip-improve {
+  background-color: #FDF4F4;
+  border-color: #F0D2D2;
+}
+
+.chip-on {
+  background-color: #2E7D32;
+  border-color: #2E7D32;
+}
+
+.chip-text {
+  font-size: 25rpx;
+  color: #3A4553;
+}
+
+.chip-text-on {
+  color: #FFFFFF;
+}
+
+.chip-flowers {
+  margin-left: 8rpx;
+  font-size: 20rpx;
+  color: #E8A33D;
+}
+
+.comment {
+  width: 100%;
+  height: 140rpx;
+  background-color: #F5F7FA;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  font-size: 26rpx;
+  color: #1F2D3D;
+}
+
+.photo-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.photo-item {
+  width: 140rpx;
+  height: 140rpx;
+  margin-right: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.photo {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 12rpx;
+}
+
+.photo-del {
+  position: absolute;
+  right: -8rpx;
+  top: -8rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 18rpx;
+  background-color: #D93025;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-del-text {
+  font-size: 26rpx;
+  color: #FFFFFF;
+}
+
+.photo-add {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 12rpx;
+  background-color: #F5F7FA;
+  border-width: 2rpx;
+  border-style: dashed;
+  border-color: #D6DCE5;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-add-text {
+  font-size: 52rpx;
+  color: #A8B0BD;
+}
+
+.bottom-space {
+  height: 300rpx;
+}
+
+.submit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  /* tabBar 是原生层，fixed bottom:0 会被它盖住，必须抬高到 tabBar 之上 */
+  bottom: var(--window-bottom);
+  height: 120rpx;
+  background-color: #FFFFFF;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+  border-top-width: 1rpx;
+  border-top-style: solid;
+  border-top-color: #EDEFF3;
+}
+
+.submit-info {
+  flex-direction: row;
+  align-items: baseline;
+}
+
+.submit-count {
+  font-size: 40rpx;
+  color: #2E7D32;
+  font-weight: bold;
+}
+
+.submit-label {
+  margin-left: 8rpx;
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.submit-btn {
+  height: 84rpx;
+  padding-left: 48rpx;
+  padding-right: 48rpx;
+  border-radius: 42rpx;
+  background-color: #C8CDD6;
+  align-items: center;
+  justify-content: center;
+}
+
+.submit-btn-on {
+  background-color: #2E7D32;
+}
+
+.submit-btn-text {
+  font-size: 30rpx;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+</style>

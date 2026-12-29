@@ -1,0 +1,186 @@
+﻿<template>
+  <view class="page">
+    <view class="hero">
+      <text class="brand">艾瑞德学校</text>
+      <text class="slogan">综合素质评价</text>
+    </view>
+
+    <view class="card">
+      <text class="card-title">教师登录</text>
+      <text class="card-sub">用网页端同一套账号登录</text>
+
+      <view class="field">
+        <text class="label">账号</text>
+        <input class="input" v-model="username" placeholder="请输入账号" :disabled="loading" />
+      </view>
+
+      <view class="field">
+        <text class="label">密码</text>
+        <input class="input" v-model="password" password placeholder="请输入密码" :disabled="loading" />
+      </view>
+
+      <text v-if="errMsg.length > 0" class="error">{{ errMsg }}</text>
+
+      <view class="btn" @click="doLogin">
+        <text class="btn-text">{{ loading ? '登录中…' : '登 录' }}</text>
+      </view>
+    </view>
+
+    <text class="footer">艾瑞德学校 · 学生成长中心</text>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { post, setToken, saveUser, getUser, BASE_URL } from '@/utils/api.uts'
+
+const username = ref('')
+const password = ref('')
+const loading = ref(false)
+const errMsg = ref('')
+
+function goHome() {
+  uni.switchTab({ url: '/pages/evaluate/evaluate' })
+}
+
+function doLogin() {
+  if (loading.value) {
+    return
+  }
+  const u = username.value.trim()
+  const p = password.value
+  if (u.length == 0) {
+    errMsg.value = '请输入账号'
+    return
+  }
+  if (p.length == 0) {
+    errMsg.value = '请输入密码'
+    return
+  }
+  errMsg.value = ''
+  loading.value = true
+  post('/api/v1/auth/login', { username: u, password: p }).then((data: any) => {
+    setToken(data.token as string)
+    saveUser(data.user)
+    loading.value = false
+    if (data.user.must_change_password == true) {
+      uni.showModal({
+        title: '请先修改密码',
+        content: '当前使用的是初始密码，为账号安全请尽快在「我的」中修改。',
+        showCancel: false,
+        success: (_) => {
+          goHome()
+        }
+      })
+    } else {
+      goHome()
+    }
+  }).catch((err: any) => {
+    loading.value = false
+    errMsg.value = err.message as string
+  })
+}
+
+const cached = getUser()
+if (cached != null) {
+  username.value = (cached.username as string) == null ? '' : (cached.username as string)
+}
+</script>
+
+<style>
+.page {
+  flex: 1;
+  background-color: #F5F7FA;
+}
+
+.hero {
+  height: 420rpx;
+  background-color: #2E7D32;
+  padding-left: 48rpx;
+  padding-right: 48rpx;
+  padding-top: 120rpx;
+  justify-content: flex-start;
+}
+
+.brand {
+  font-size: 52rpx;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+.slogan {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  color: #C8E6C9;
+}
+
+.card {
+  margin-left: 40rpx;
+  margin-right: 40rpx;
+  margin-top: -100rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 48rpx 40rpx 48rpx 40rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+}
+
+.card-title {
+  font-size: 38rpx;
+  color: #1F2D3D;
+  font-weight: bold;
+}
+
+.card-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.field {
+  margin-top: 36rpx;
+}
+
+.label {
+  font-size: 26rpx;
+  color: #5A6472;
+  margin-bottom: 12rpx;
+}
+
+.input {
+  height: 92rpx;
+  background-color: #F5F7FA;
+  border-radius: 12rpx;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+  font-size: 30rpx;
+  color: #1F2D3D;
+}
+
+.error {
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  color: #D93025;
+}
+
+.btn {
+  margin-top: 44rpx;
+  height: 92rpx;
+  background-color: #2E7D32;
+  border-radius: 12rpx;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-text {
+  font-size: 32rpx;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+.footer {
+  margin-top: 60rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #A8B0BD;
+}
+</style>
