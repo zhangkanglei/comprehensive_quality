@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { get, post, getToken, clearToken, getUser, saveUser } from '@/utils/api.uts'
+import { get, post, getToken, clearToken, clearCredential, getUser, saveUser } from '@/utils/api.uts'
 
 const userName = ref('')
 const account = ref('')
@@ -148,6 +148,7 @@ function doLogout() {
     success: (res) => {
       if (res.confirm) {
         clearToken()
+        clearCredential()
         uni.reLaunch({ url: '/pages/login/login' })
       }
     }

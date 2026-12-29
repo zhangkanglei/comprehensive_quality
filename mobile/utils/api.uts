@@ -3,6 +3,7 @@ export const BASE_URL: string = 'http://192.168.31.203:8000'
 
 const TOKEN_KEY: string = 'cq_token'
 const USER_KEY: string = 'cq_user'
+const CRED_KEY: string = 'cq_cred'
 
 let memoryToken: string = ''
 
@@ -24,6 +25,28 @@ export function clearToken() {
   memoryToken = ''
   uni.removeStorageSync(TOKEN_KEY)
   uni.removeStorageSync(USER_KEY)
+}
+
+// 记住上次登录成功的账号密码，用于 token 失效时自动重登。
+// 只在主动退出登录或密码错误时清除，避免反复用旧密码重试。
+export function saveCredential(username: string, password: string) {
+  uni.setStorageSync(CRED_KEY, JSON.stringify({ u: username, p: password }))
+}
+
+export function getCredential(): any {
+  const raw = uni.getStorageSync(CRED_KEY) as string
+  if (raw == null || raw.length == 0) {
+    return null
+  }
+  try {
+    return JSON.parse(raw) as any
+  } catch (e) {
+    return null
+  }
+}
+
+export function clearCredential() {
+  uni.removeStorageSync(CRED_KEY)
 }
 
 export function saveUser(user: any) {

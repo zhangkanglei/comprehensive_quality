@@ -103,6 +103,7 @@
   const BASE_URL = "http://192.168.31.203:8000";
   const TOKEN_KEY = "cq_token";
   const USER_KEY = "cq_user";
+  const CRED_KEY = "cq_cred";
   let memoryToken = "";
   function getToken() {
     if (memoryToken.length > 0) {
@@ -120,6 +121,23 @@
     memoryToken = "";
     uni.removeStorageSync(TOKEN_KEY);
     uni.removeStorageSync(USER_KEY);
+  }
+  function saveCredential(username, password) {
+    uni.setStorageSync(CRED_KEY, UTS.JSON.stringify(new UTSJSONObject({ u: username, p: password })));
+  }
+  function getCredential() {
+    const raw = uni.getStorageSync(CRED_KEY, true);
+    if (raw == null || raw.length == 0) {
+      return null;
+    }
+    try {
+      return UTS.JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+  function clearCredential() {
+    uni.removeStorageSync(CRED_KEY);
   }
   function saveUser(user = null) {
     uni.setStorageSync(USER_KEY, UTS.JSON.stringify(user));
@@ -254,6 +272,7 @@
         post("/api/v1/auth/login", { username: u, password: p }).then((data) => {
           setToken(data.token);
           saveUser(data.user);
+          saveCredential(u, p);
           loading.value = false;
           if (data.user.must_change_password == true) {
             uni.showModal({
@@ -270,11 +289,26 @@
         }).catch((err) => {
           loading.value = false;
           errMsg.value = err.message;
+          if (err.statusCode == 401) {
+            clearCredential();
+          }
         });
       }
       const cached = getUser();
       if (cached != null) {
         username.value = cached.username == null ? "" : cached.username;
+      }
+      const savedCred = getCredential();
+      if (savedCred != null) {
+        const su = savedCred.u == null ? "" : savedCred.u;
+        const sp = savedCred.p == null ? "" : savedCred.p;
+        if (su.length > 0 && sp.length > 0) {
+          username.value = su;
+          password.value = sp;
+          if (getToken().length == 0) {
+            doLogin();
+          }
+        }
       }
       return () => {
         "raw js";
@@ -816,6 +850,7 @@
           success: (res) => {
             if (res.confirm) {
               clearToken();
+              clearCredential();
               uni.reLaunch({ url: "/pages/login/login" });
             }
           }
